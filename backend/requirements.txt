@@ -1,0 +1,7 @@
+# Phase 0 dependencies (pinned to the versions verified on Python 3.12)
+fastapi==0.168.0
+uvicorn[standard]==0.57.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+pytest==9.2.0
+httpx2==2.18.1  # test client dependency (Starlette deprecates plain httpx)
