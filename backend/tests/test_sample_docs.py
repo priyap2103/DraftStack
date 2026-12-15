@@ -12,6 +12,9 @@ from docx import Document
 from pypdf import PdfReader
 
 DOCS = Path(__file__).resolve().parents[2] / "data" / "sample_docs"
+if not (DOCS / "manifest.json").exists():
+    pytest.fail("Sample documents are missing. Run first (from the project root): python scripts\\generate_knowledge_base.py",
+                pytrace=False)
 MANIFEST = json.loads((DOCS / "manifest.json").read_text(encoding="utf-8"))
 AMOUNT_RE = re.compile(r"INR\s?([\d,]+)")
 
