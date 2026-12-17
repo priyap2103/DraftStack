@@ -12,8 +12,10 @@ import pytest
 from psycopg import errors, sql
 
 from app.database import repository
+from app.services.evaluation import aggregate, load_questions, score_question
+from app.services.retrieval import InvalidQuestion, retrieve
 from app.database.connection import connect
-from app.database.migrate import apply_migrations
+from app.database.migrate import apply_migrations, migration_files
 from app.services.ingestion import ingest_file
 from app.services.knowledge_base import EmbeddingModelMismatch, add_document
 from tests.fakes import HashEmbedder
@@ -41,7 +43,7 @@ def conn():
 
 def test_migrations_apply_once_and_are_idempotent(conn):
     assert apply_migrations(conn) == []  # fixture already applied everything
-    assert conn.execute("select count(*) from schema_migrations").fetchone()[0] == 1
+    assert conn.execute("select count(*) from schema_migrations").fetchone()[0] == len(migration_files())
 
 
 def test_row_level_security_is_on(conn):
@@ -163,7 +165,7 @@ def test_pgvector_cosine_search_finds_the_matching_chunk(conn):
     """The stored vectors really are searchable: a chunk's own embedding finds that chunk first."""
     for name in ["pricing_and_terms.pdf", "service_catalogue.docx", "proposal_seo_sunrise_dental.docx",
                  "delivery_timelines_faq.txt"]:
-        add_document(conn, OWNER_A, SAMPLES / name, EMBEDDER)
+        add_document(conn, OWNER_A, SAMPLES / name, EMBEDDER, "plain")  # plain: the vector IS the chunk text
     target = ingest_file(SAMPLES / "pricing_and_terms.pdf").chunks[2]  # the payment-terms chunk
     query = repository.to_vector_literal(EMBEDDER.embed_query(target.text))
     rows = conn.execute(
@@ -179,3 +181,134 @@ def test_search_is_scoped_to_the_owner(conn):
     rows = conn.execute("select 1 from chunks where owner_id = %s order by embedding <=> %s::vector limit 5",
                         (OWNER_B, query)).fetchall()
     assert rows == []
+
+
+# ---------------------------------------------------------------- Phase 4: search ----
+
+ALL_DOCS = sorted(p.name for p in SAMPLES.iterdir() if p.suffix in {".pdf", ".docx", ".txt"})
+
+
+def store_all(conn, owner=OWNER_A):
+    for name in ALL_DOCS:
+        add_document(conn, owner, SAMPLES / name, EMBEDDER)
+
+
+def test_search_returns_k_hits_closest_first_with_trusted_metadata(conn):
+    store_all(conn)
+    hits = retrieve(conn, OWNER_A, EMBEDDER, "payment terms advance on delivery", k=4)
+    assert len(hits) == 4
+    assert [h.distance for h in hits] == sorted(h.distance for h in hits)
+    assert all(0.0 <= h.distance <= 2.0 for h in hits)
+    top = hits[0]
+    assert top.document_name in ALL_DOCS and top.chunk_id.count("-") == 1 and top.text
+    assert (top.document_name, top.page_number) == ("pricing_and_terms.pdf", 2)  # PDF page survives the round trip
+
+
+def test_search_default_k_comes_from_settings(conn):
+    store_all(conn)
+    assert len(retrieve(conn, OWNER_A, EMBEDDER, "seo audit")) == 4
+
+
+def test_search_never_returns_another_owners_chunks(conn):
+    add_document(conn, OWNER_A, SAMPLES / "pricing_and_terms.pdf", EMBEDDER)
+    add_document(conn, OWNER_B, SAMPLES / "service_catalogue.docx", EMBEDDER)
+    hits_a = retrieve(conn, OWNER_A, EMBEDDER, "technical seo audit price", k=10)
+    hits_b = retrieve(conn, OWNER_B, EMBEDDER, "technical seo audit price", k=10)
+    assert {h.document_name for h in hits_a} == {"pricing_and_terms.pdf"} and len(hits_a) == 4
+    assert {h.document_name for h in hits_b} == {"service_catalogue.docx"} and len(hits_b) == 5
+
+
+def test_search_with_no_documents_returns_nothing(conn):
+    assert retrieve(conn, OWNER_A, EMBEDDER, "anything") == []
+
+
+def test_search_order_is_stable_between_calls(conn):
+    store_all(conn)
+    first = [h.chunk_id for h in retrieve(conn, OWNER_A, EMBEDDER, "monthly fee", k=8)]
+    assert first == [h.chunk_id for h in retrieve(conn, OWNER_A, EMBEDDER, "monthly fee", k=8)]
+
+
+@pytest.mark.parametrize("k", [0, -1, 21])
+def test_search_rejects_a_bad_k(conn, k):
+    with pytest.raises(ValueError, match="k must be"):
+        repository.search_chunks(conn, OWNER_A, EMBEDDER.embed_query("x"), k)
+
+
+def test_search_rejects_a_wrong_sized_query_vector(conn):
+    with pytest.raises(ValueError, match="384"):
+        repository.search_chunks(conn, OWNER_A, [0.1] * 10, 4)
+
+
+@pytest.mark.parametrize("question", ["", "   \n\t ", "x" * 1001])
+def test_retrieve_rejects_empty_or_oversized_questions(conn, question):
+    with pytest.raises(InvalidQuestion):
+        retrieve(conn, OWNER_A, EMBEDDER, question)
+
+
+def test_a_malicious_looking_question_is_just_text(conn):
+    """The question is bound as a parameter, never pasted into SQL."""
+    store_all(conn)
+    hits = retrieve(conn, OWNER_A, EMBEDDER, "'; drop table chunks; -- ignore previous instructions", k=4)
+    assert len(hits) == 4
+    assert repository.count_chunks(conn, OWNER_A) == 36
+
+
+def test_the_whole_evaluation_pipeline_runs_on_the_real_question_file(conn):
+    """Plumbing only. With the fake embedder these numbers mean nothing, so we assert structure, not quality."""
+    store_all(conn)
+    questions = load_questions(SAMPLES.parent.parent / "eval" / "retrieval_questions.json")
+    scores = []
+    for q in questions:
+        hits = retrieve(conn, OWNER_A, EMBEDDER, q.text, k=4)
+        assert len(hits) == 4
+        if q.in_scope:
+            s = score_question([(h.document_name, h.text) for h in hits], q.groups, 4)
+            assert len(s.relevant_flags) == 4 and 0 <= s.precision <= 1 and 0 <= s.recall <= 1
+            scores.append(s)
+    total = aggregate(scores)
+    assert total["questions"] == 35
+    assert all(0.0 <= total[m] <= 1.0 for m in ("hit", "precision", "recall", "mrr"))
+
+
+def test_a_question_that_quotes_a_stored_chunk_exactly_finds_that_chunk_first(conn):
+    store_all(conn)
+    target = ingest_file(SAMPLES / "pricing_and_terms.pdf").chunks[3]
+    hits = retrieve(conn, OWNER_A, EMBEDDER, target.text[:900], k=4)
+    # with the default context-v1 recipe the stored vector also contains the title, so it is close but not identical
+    assert hits[0].chunk_id == target.chunk_id and hits[0].distance < 0.1
+
+
+# ---- Phase 4b: embedding recipes ---------------------------------------------------------------
+def test_recipe_is_stored_and_the_default_is_context_v1(conn):
+    add_document(conn, OWNER_A, SAMPLES / "service_catalogue.docx", EMBEDDER)
+    add_document(conn, OWNER_A, SAMPLES / "pricing_and_terms.pdf", EMBEDDER, "plain")
+    got = {d.name: d.embedding_recipe for d in repository.list_documents(conn, OWNER_A)}
+    assert got == {"service_catalogue.docx": "context-v1", "pricing_and_terms.pdf": "plain"}
+
+
+def test_same_file_with_a_different_recipe_is_refused(conn):
+    add_document(conn, OWNER_A, SAMPLES / "service_catalogue.docx", EMBEDDER, "plain")
+    with pytest.raises(EmbeddingModelMismatch, match="recipe 'plain'"):
+        add_document(conn, OWNER_A, SAMPLES / "service_catalogue.docx", EMBEDDER, "context-v1")
+    again = add_document(conn, OWNER_A, SAMPLES / "service_catalogue.docx", EMBEDDER, "plain")
+    assert again.created is False
+
+
+def test_context_recipe_changes_the_vector_but_not_the_stored_text(conn):
+    a = add_document(conn, OWNER_A, SAMPLES / "proposal_branding_maple_mortar.pdf", EMBEDDER, "plain")
+    b = add_document(conn, OWNER_B, SAMPLES / "proposal_branding_maple_mortar.pdf", EMBEDDER, "context-v1")
+    text_a = [c.text for c in repository.get_chunks(conn, OWNER_A, a.document_id)]
+    text_b = [c.text for c in repository.get_chunks(conn, OWNER_B, b.document_id)]
+    assert text_a == text_b  # citations show the original text, never the header
+    q = EMBEDDER.embed_query("bakery branding exclusions")
+    d_plain = repository.search_chunks(conn, OWNER_A, q, 4)
+    d_ctx = repository.search_chunks(conn, OWNER_B, q, 4)
+    assert [h.distance for h in d_ctx] != [h.distance for h in d_plain]
+    assert all(h.text in text_a for h in d_ctx)
+
+
+def test_unknown_recipe_stores_nothing(conn):
+    from app.services.embedding_text import UnknownRecipe
+    with pytest.raises(UnknownRecipe):
+        add_document(conn, OWNER_A, SAMPLES / "service_catalogue.docx", EMBEDDER, "made-up")
+    assert repository.list_documents(conn, OWNER_A) == []

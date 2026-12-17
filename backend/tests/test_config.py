@@ -24,3 +24,10 @@ def test_embedding_defaults_match_the_database_column():
 
 def test_dev_owner_is_a_fixed_uuid():
     assert str(DEV_OWNER_ID) == "00000000-0000-0000-0000-000000000001"
+
+
+def test_each_named_corpus_gets_its_own_stable_owner():
+    from app.config import DEV_OWNER_ID, SAMPLE_CORPUS, owner_for_corpus
+    assert owner_for_corpus(SAMPLE_CORPUS) == DEV_OWNER_ID
+    assert owner_for_corpus("real-world") == owner_for_corpus("real-world")
+    assert owner_for_corpus("real-world") not in (DEV_OWNER_ID, owner_for_corpus("other"))

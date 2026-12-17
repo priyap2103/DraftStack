@@ -64,3 +64,14 @@ python scripts\check_db.py --wipe              # real model; --wipe replaces the
 cd backend
 pytest -v                                      # database tests are skipped unless TEST_DATABASE_URL is set
 ```
+
+## Phase 4: retrieval and evaluation
+From the project root with the venv active (the 12 sample documents must be stored with the REAL model first):
+```powershell
+python scripts\check_db.py --wipe      # only if you stored fake vectors before
+python scripts\run_eval.py             # asks 40 questions, prints Hit@4, Precision@4, Recall@4 and MRR
+cd backend
+pytest -v
+```
+Results are saved in `eval\results\`. Add this line to `.gitignore` so fake runs are never committed:
+`eval/results/FAKE-*`

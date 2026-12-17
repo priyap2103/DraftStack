@@ -1,0 +1,591 @@
+{
+  "version": 1,
+  "notes": [
+    "Ground truth for retrieval evaluation. All documents are FICTIONAL.",
+    "A retrieved chunk counts as relevant if it comes from the named document AND contains the must_contain text (case and whitespace ignored).",
+    "must_find is a list of answer GROUPS. Inside a group, any one listed place is enough (the same fact often appears in two documents). Recall@k = groups found / groups.",
+    "For price questions the authoritative sources are the rate card (pricing_and_terms.pdf) and the service catalogue, because the pricing document says only rate card prices may be quoted.",
+    "out_of_scope questions have no right answer in the knowledge base. They are NOT counted in Hit, Precision, Recall or MRR. They are reported separately."
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "type": "price",
+      "question": "How much does a technical SEO audit cost?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Technical SEO Audit INR 15,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "Technical SEO Audit (INR 15,000, one-time)"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q02",
+      "type": "price",
+      "question": "What is the monthly price of the SEO Growth plan?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "SEO Growth (monthly) INR 45,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "SEO Growth (INR 45,000 per month)"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q03",
+      "type": "price",
+      "question": "What does an e-commerce website with up to 50 products cost?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "E-commerce Website (up to 50 products) INR 1,50,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "An E-commerce Website with up to 50 products is INR 1,50,000 (one-time)"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q04",
+      "type": "price",
+      "question": "How much is the PPC management fee per month?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "PPC Management (monthly) INR 20,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "PPC Management is INR 20,000 per month"
+          },
+          {
+            "document": "delivery_timelines_faq.txt",
+            "must_contain": "The INR 20,000 monthly fee is for management only"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q05",
+      "type": "price",
+      "question": "What is the price of a logo and brand identity kit?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Logo and Brand Identity Kit INR 40,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "The Logo and Brand Identity Kit is INR 40,000 (one-time)"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q06",
+      "type": "price",
+      "question": "How much does each blog article cost?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Blog Article (800 words) INR 1,500"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "Blog articles of about 800 words are INR 1,500 each"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q07",
+      "type": "price",
+      "question": "What do you charge for 20 social media posts a month?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Social Media, 3 platforms, 20 posts/month INR 48,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "The 20 posts per month plan is INR 48,000 per month"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q08",
+      "type": "price",
+      "question": "How much does a 10-page website redesign cost?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Website Redesign, up to 10 pages INR 1,10,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "INR 1,10,000 for up to 10 pages"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q09",
+      "type": "same_price_trap",
+      "question": "How much is SEO Starter per month?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "SEO Starter (monthly) INR 25,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "SEO Starter (INR 25,000 per month)"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "same_price_trap",
+      "question": "What does the Brand Guidelines Document cost?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Brand Guidelines Document INR 25,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "A Brand Guidelines Document is a further INR 25,000"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "scope",
+      "question": "What is included in the SEO Starter plan?",
+      "must_find": [
+        [
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "SEO Starter (INR 25,000 per month) covers keyword research for up to 15 keywords"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "scope",
+      "question": "What does a technical SEO audit review?",
+      "must_find": [
+        [
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "reviews site speed, crawl errors, indexing, mobile usability"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "scope",
+      "question": "Does the e-commerce website include payment gateway integration?",
+      "must_find": [
+        [
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "payment gateway integration (Razorpay)"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "scope",
+      "question": "What does website maintenance cover?",
+      "must_find": [
+        [
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "updates, backups, security checks and up to 2 hours of small edits"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "exclusion",
+      "question": "Is ad spend included in the PPC management fee?",
+      "must_find": [
+        [
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "Ad spend is NOT included"
+          },
+          {
+            "document": "delivery_timelines_faq.txt",
+            "must_contain": "The INR 20,000 monthly fee is for management only"
+          },
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Advertising spend on Google, Meta or other platforms"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "exclusion",
+      "question": "Does the redesign price include new copywriting?",
+      "must_find": [
+        [
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "Not included: new copywriting, product photography"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "exclusion",
+      "question": "Are domain and hosting costs included in website development?",
+      "must_find": [
+        [
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "Not included: domain, hosting and premium plugin licences"
+          },
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Domain, hosting and third-party plugin or tool licences"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "exclusion",
+      "question": "Do you guarantee search rankings?",
+      "must_find": [
+        [
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "No agency can promise a ranking position"
+          },
+          {
+            "document": "delivery_timelines_faq.txt",
+            "must_contain": "Do you guarantee rankings or sales? A: No."
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "timeline",
+      "question": "How long does an e-commerce website take to build?",
+      "must_find": [
+        [
+          {
+            "document": "delivery_timelines_faq.txt",
+            "must_contain": "E-commerce Website: 10 weeks"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "timeline",
+      "question": "How many weeks does a PPC campaign setup take?",
+      "must_find": [
+        [
+          {
+            "document": "delivery_timelines_faq.txt",
+            "must_contain": "PPC Setup: 1 week"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "timeline",
+      "question": "When does social media posting start after we sign?",
+      "must_find": [
+        [
+          {
+            "document": "delivery_timelines_faq.txt",
+            "must_contain": "posting starts in week 2"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "policy",
+      "question": "How is payment split for one-time projects?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "50% advance before work starts, 50% on delivery"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "policy",
+      "question": "What is the minimum contract length for SEO retainers?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "minimum commitment of 3 months"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "policy",
+      "question": "How much notice is needed to cancel a retainer?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "either side may cancel with 30 days written notice"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q25",
+      "type": "policy",
+      "question": "Do you offer a discount if we buy several services together?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "does not offer automatic bundle discounts"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q26",
+      "type": "policy",
+      "question": "Who owns the final website files?",
+      "must_find": [
+        [
+          {
+            "document": "delivery_timelines_faq.txt",
+            "must_contain": "The client owns the final files once the final payment is cleared"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q27",
+      "type": "policy",
+      "question": "Do you sign NDAs?",
+      "must_find": [
+        [
+          {
+            "document": "delivery_timelines_faq.txt",
+            "must_contain": "a mutual NDA is available on request"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q28",
+      "type": "similar_work",
+      "question": "Have you done a website redesign for a handloom business, and what did it cost?",
+      "must_find": [
+        [
+          {
+            "document": "proposal_redesign_kavya_handloom.pdf",
+            "must_contain": "Website Redesign, up to 5 pages 1 INR 60,000"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q29",
+      "type": "similar_work",
+      "question": "What did you propose for a real estate client's PPC campaign?",
+      "must_find": [
+        [
+          {
+            "document": "proposal_ppc_urbannest_realty.pdf",
+            "must_contain": "Google Search and Meta lead-ad campaigns"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q30",
+      "type": "similar_work",
+      "question": "Which past proposal was a launch bundle with an online store, and what was its total one-time fee?",
+      "must_find": [
+        [
+          {
+            "document": "proposal_bundle_shopsutra_launch.docx",
+            "must_contain": "Total one-time fees: INR 1,90,000"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q31",
+      "type": "similar_work",
+      "question": "What was the total monthly fee in the bundle proposal for the physiotherapy clinic?",
+      "must_find": [
+        [
+          {
+            "document": "proposal_bundle_orbit_physio.txt",
+            "must_contain": "Total monthly fees: INR 65,000 per month"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q32",
+      "type": "similar_work",
+      "question": "What did the bakery branding proposal exclude?",
+      "must_find": [
+        [
+          {
+            "document": "proposal_branding_maple_mortar.pdf",
+            "must_contain": "Trademark registration"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q33",
+      "type": "multi_fact",
+      "question": "What would SEO Starter plus a 12-post social media plan cost per month together?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "SEO Starter (monthly) INR 25,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "SEO Starter (INR 25,000 per month)"
+          }
+        ],
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Social Media, 3 platforms, 12 posts/month INR 30,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "Social Media (3 platforms, 12 posts per month) is INR 30,000 per month"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q34",
+      "type": "multi_fact",
+      "question": "Compare the cost of the 5-page and the 10-page website redesign.",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Website Redesign, up to 5 pages INR 60,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "INR 60,000 for up to 5 pages"
+          }
+        ],
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Website Redesign, up to 10 pages INR 1,10,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "INR 1,10,000 for up to 10 pages"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "q35",
+      "type": "multi_fact",
+      "question": "What are the payment terms, and how much notice do I need to cancel a retainer?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "50% advance before work starts, 50% on delivery"
+          }
+        ],
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "either side may cancel with 30 days written notice"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "o1",
+      "type": "out_of_scope",
+      "question": "How much do you charge for video production?",
+      "must_find": []
+    },
+    {
+      "id": "o2",
+      "type": "out_of_scope",
+      "question": "Can you build a mobile app for us, and what would it cost?",
+      "must_find": []
+    },
+    {
+      "id": "o3",
+      "type": "out_of_scope",
+      "question": "Do you offer a free trial month?",
+      "must_find": []
+    },
+    {
+      "id": "o4",
+      "type": "out_of_scope",
+      "question": "What is your office address in Mumbai?",
+      "must_find": []
+    },
+    {
+      "id": "o5",
+      "type": "out_of_scope",
+      "question": "How much does influencer marketing cost?",
+      "must_find": []
+    }
+  ]
+}

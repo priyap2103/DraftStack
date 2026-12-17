@@ -3,6 +3,7 @@ r"""Check the database and embeddings end to end. Run from the project root, ven
     python scripts\check_db.py                  full check with the real embedding model
     python scripts\check_db.py --fake-embedder  database check only (no model download, no PyTorch)
     python scripts\check_db.py --wipe           first delete the dev user's stored documents
+    python scripts\check_db.py --wipe --recipe context-v1   embed "document title + chunk" (see embedding_text.py)
 
 What it does: connect -> apply migrations -> ingest + embed + store the 12 FICTIONAL sample
 documents -> print row counts -> run one similarity query as a smoke test.
@@ -21,6 +22,7 @@ from app.config import DEV_OWNER_ID, get_settings  # noqa: E402
 from app.database import repository  # noqa: E402
 from app.database.connection import DatabaseConfigError, DatabaseConnectionError, connect  # noqa: E402
 from app.database.migrate import apply_migrations  # noqa: E402
+from app.services.embedding_text import DEFAULT_RECIPE, RECIPES  # noqa: E402
 from app.services.extraction import IngestionError  # noqa: E402
 from app.services.knowledge_base import EmbeddingModelMismatch, add_document  # noqa: E402
 
@@ -32,6 +34,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fake-embedder", action="store_true", help="use a fast fake instead of the real model")
     parser.add_argument("--wipe", action="store_true", help="delete the dev user's documents first")
+    parser.add_argument("--recipe", choices=RECIPES, default=DEFAULT_RECIPE, help="what text is embedded for each chunk")
     args = parser.parse_args()
 
     try:
@@ -60,11 +63,13 @@ def main() -> int:
     else:
         embedder = SentenceTransformerEmbedder()
         print(f"Embedder: {embedder.model_name} (first run downloads about 90 MB, please wait)")
+    print(f"Embedding recipe: {args.recipe}")
+    print(f"Chunk size / overlap in effect: {get_settings().chunk_size_chars} / {get_settings().chunk_overlap_chars} characters")
 
     try:
         for path in sorted(SAMPLES.iterdir()):
             if path.suffix.lower() in {".pdf", ".docx", ".txt"}:
-                r = add_document(conn, DEV_OWNER_ID, path, embedder)
+                r = add_document(conn, DEV_OWNER_ID, path, embedder, args.recipe)
                 print(f"  {'stored ' if r.created else 'skipped'} {r.name:44} {r.chunk_count} chunks")
     except EmbeddingModelMismatch as exc:
         print(f"FAIL: {exc}\nFix: run again with --wipe (it deletes the dev user's documents and re-embeds them).")

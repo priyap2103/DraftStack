@@ -5,7 +5,7 @@ so secrets are never hardcoded in the source code.
 """
 from functools import lru_cache
 from pathlib import Path
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -15,6 +15,16 @@ ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 
 # Until real login exists (Phase 7), every request acts as this one fixed development user.
 DEV_OWNER_ID = UUID("00000000-0000-0000-0000-000000000001")
+SAMPLE_CORPUS = "agency-sample"
+
+
+def owner_for_corpus(name: str) -> UUID:
+    """A fixed fake owner for each named test corpus, so real-world test documents never mix with the
+    12 sample documents. The same name always gives the same id. Development tooling only: real users
+    come from authentication in a later phase, never from a name."""
+    if name == SAMPLE_CORPUS:
+        return DEV_OWNER_ID
+    return uuid5(NAMESPACE_URL, f"agencydesk-test-corpus:{name}")
 
 
 class Settings(BaseSettings):
@@ -29,6 +39,9 @@ class Settings(BaseSettings):
     # 800 chars is roughly 200 tokens, inside the 256-token limit of all-MiniLM-L6-v2.
     chunk_size_chars: int = 800
     chunk_overlap_chars: int = 150
+
+    # Retrieval (Phase 4): how many chunks to fetch for a question.
+    retrieval_top_k: int = 4
 
     # Database (Phase 3). SecretStr hides the value in print(), repr() and logs.
     # Read it only with .get_secret_value(), and only where we connect.

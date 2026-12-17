@@ -1,0 +1,382 @@
+{
+  "date": "2026-12-17T14:08:25",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_recipe": "context-v1",
+  "corpus": "agency-sample",
+  "fake_embedder": false,
+  "k": 4,
+  "chunk_size_chars": 400,
+  "chunk_overlap_chars": 80,
+  "documents": 12,
+  "questions_file_sha256": "5e9660a65bcf1485b04fe4ca51c8d14c6e4ac252b46e4b4d73f89c591da99081",
+  "questions_total": 10,
+  "questions_in_scope": 9,
+  "overall": {
+    "questions": 9,
+    "hit": 0.7777777777777778,
+    "precision": 0.2222222222222222,
+    "recall": 0.7777777777777778,
+    "mrr": 0.48148148148148145
+  },
+  "by_type": {
+    "exclusion": {
+      "questions": 2,
+      "hit": 1.0,
+      "precision": 0.375,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    "policy": {
+      "questions": 3,
+      "hit": 0.3333333333333333,
+      "precision": 0.08333333333333333,
+      "recall": 0.3333333333333333,
+      "mrr": 0.3333333333333333
+    },
+    "price": {
+      "questions": 1,
+      "hit": 1.0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    "scope": {
+      "questions": 1,
+      "hit": 1.0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "mrr": 0.5
+    },
+    "similar_work": {
+      "questions": 2,
+      "hit": 1.0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "mrr": 0.6666666666666666
+    }
+  },
+  "closest_chunk_distance": {
+    "in_scope_top1_distance": {
+      "min": 0.3337,
+      "mean": 0.5001888888888888,
+      "max": 0.7077
+    },
+    "out_of_scope_top1_distance": {
+      "min": 0.7544,
+      "mean": 0.7544,
+      "max": 0.7544
+    }
+  },
+  "per_question": [
+    {
+      "id": "h01",
+      "type": "price",
+      "chunk_ids": [
+        "56910601c134-0005",
+        "56910601c134-0004",
+        "9947b456c0e7-0001",
+        "9947b456c0e7-0002"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "service_catalogue.docx",
+        "proposal_web_patel_logistics.txt",
+        "proposal_web_patel_logistics.txt"
+      ],
+      "distances": [
+        0.4353,
+        0.4364,
+        0.448,
+        0.4681
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "h02",
+      "type": "policy",
+      "chunk_ids": [
+        "56910601c134-0007",
+        "66bc5dbfd058-0001",
+        "66bc5dbfd058-0002",
+        "66bc5dbfd058-0003"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "proposal_social_fitfuel_cafe.docx",
+        "proposal_social_fitfuel_cafe.docx",
+        "proposal_social_fitfuel_cafe.docx"
+      ],
+      "distances": [
+        0.6159,
+        0.6348,
+        0.6483,
+        0.656
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "h03",
+      "type": "exclusion",
+      "chunk_ids": [
+        "dbab2417eb4d-0003",
+        "739ea32d4e2b-0007",
+        "56910601c134-0006",
+        "739ea32d4e2b-0001"
+      ],
+      "documents": [
+        "delivery_timelines_faq.txt",
+        "pricing_and_terms.pdf",
+        "service_catalogue.docx",
+        "pricing_and_terms.pdf"
+      ],
+      "distances": [
+        0.4715,
+        0.5839,
+        0.5994,
+        0.6181
+      ],
+      "relevant": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.5,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "h04",
+      "type": "similar_work",
+      "chunk_ids": [
+        "c38f6dddb57b-0002",
+        "dbab2417eb4d-0001",
+        "c38f6dddb57b-0001",
+        "dbab2417eb4d-0002"
+      ],
+      "documents": [
+        "proposal_content_eduspark_tutors.txt",
+        "delivery_timelines_faq.txt",
+        "proposal_content_eduspark_tutors.txt",
+        "delivery_timelines_faq.txt"
+      ],
+      "distances": [
+        0.468,
+        0.4776,
+        0.5088,
+        0.5258
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "h05",
+      "type": "scope",
+      "chunk_ids": [
+        "0475f594d7d3-0002",
+        "56910601c134-0005",
+        "739ea32d4e2b-0001",
+        "9947b456c0e7-0002"
+      ],
+      "documents": [
+        "proposal_redesign_kavya_handloom.pdf",
+        "service_catalogue.docx",
+        "pricing_and_terms.pdf",
+        "proposal_web_patel_logistics.txt"
+      ],
+      "distances": [
+        0.4739,
+        0.4766,
+        0.4936,
+        0.5026
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "h06",
+      "type": "policy",
+      "chunk_ids": [
+        "739ea32d4e2b-0004",
+        "dbab2417eb4d-0004",
+        "739ea32d4e2b-0005",
+        "dbab2417eb4d-0003"
+      ],
+      "documents": [
+        "pricing_and_terms.pdf",
+        "delivery_timelines_faq.txt",
+        "pricing_and_terms.pdf",
+        "delivery_timelines_faq.txt"
+      ],
+      "distances": [
+        0.5147,
+        0.6196,
+        0.6619,
+        0.6729
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "h07",
+      "type": "similar_work",
+      "chunk_ids": [
+        "9947b456c0e7-0001",
+        "9947b456c0e7-0003",
+        "9947b456c0e7-0002",
+        "ab676dec7321-0002"
+      ],
+      "documents": [
+        "proposal_web_patel_logistics.txt",
+        "proposal_web_patel_logistics.txt",
+        "proposal_web_patel_logistics.txt",
+        "proposal_bundle_orbit_physio.txt"
+      ],
+      "distances": [
+        0.481,
+        0.5064,
+        0.5223,
+        0.5231
+      ],
+      "relevant": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "first_relevant_rank": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333
+    },
+    {
+      "id": "h08",
+      "type": "exclusion",
+      "chunk_ids": [
+        "66bc5dbfd058-0000",
+        "66bc5dbfd058-0003",
+        "66bc5dbfd058-0001",
+        "66bc5dbfd058-0002"
+      ],
+      "documents": [
+        "proposal_social_fitfuel_cafe.docx",
+        "proposal_social_fitfuel_cafe.docx",
+        "proposal_social_fitfuel_cafe.docx",
+        "proposal_social_fitfuel_cafe.docx"
+      ],
+      "distances": [
+        0.3337,
+        0.3477,
+        0.3683,
+        0.3878
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "h09",
+      "type": "policy",
+      "chunk_ids": [
+        "739ea32d4e2b-0005",
+        "dbab2417eb4d-0000",
+        "56910601c134-0002",
+        "c38f6dddb57b-0002"
+      ],
+      "documents": [
+        "pricing_and_terms.pdf",
+        "delivery_timelines_faq.txt",
+        "service_catalogue.docx",
+        "proposal_content_eduspark_tutors.txt"
+      ],
+      "distances": [
+        0.7077,
+        0.7146,
+        0.7307,
+        0.7368
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "h10",
+      "type": "out_of_scope",
+      "chunk_ids": [
+        "473cb86c6be9-0000",
+        "473cb86c6be9-0004",
+        "473cb86c6be9-0001",
+        "ab676dec7321-0004"
+      ],
+      "documents": [
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_bundle_orbit_physio.txt"
+      ],
+      "distances": [
+        0.7544,
+        0.7606,
+        0.7837,
+        0.7844
+      ]
+    }
+  ]
+}
