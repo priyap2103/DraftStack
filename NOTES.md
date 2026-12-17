@@ -191,3 +191,30 @@ Conclusions, and their limits:
 - Failures that remain in every configuration are about wording gaps and answers buried in mixed chunks (real: r11, r15, r16, r23; agency: q20, q25, q26). Candidate next steps, none tried yet: return neighbouring chunks, hybrid keyword + vector search, a reranker, more chunks (k).
 - Small samples: one question is 1/9 to 1/35 of a score. All question sets were written by the same author (Claude) from the documents. The 10 questions Priya was to write herself, blind, are still missing.
 - Out-of-scope questions cannot be detected by distance: closest-chunk distances overlap (real: in-scope up to 0.764, out-of-scope from 0.389).
+
+
+## Phase 5: proposal generation and guardrails
+
+What was built (all tested without the network; the real Gemini call is checked separately by `scripts\check_llm.py`):
+- `app/ai/llm.py`: a small `LLMProvider` interface (`generate(system, prompt) -> str`) and `AnthropicProvider` (Claude, the default) and `GeminiProvider` (optional). `LLM_PROVIDER` in `backend\.env` chooses; `make_provider()` builds it. Any SDK error becomes a safe `LLMError` (class name and status code only; never the prompt or the reply). The key is a `SecretStr` read from `backend\.env`.
+- `app/services/proposal.py`: builds the prompt (the brief inside `<brief>`, retrieved chunks labelled `[C1]`, `[C2]` inside `<documents>`; angle brackets are escaped so a document cannot close the tags), calls the model, parses the JSON answer with Pydantic, retries once if the answer is unreadable.
+- `app/services/guardrails.py`: independent Python checks that run AFTER the model.
+
+Why the model never writes sources or totals:
+- The model only says "C2". The backend maps C2 to the real document name, page and chunk id from the database. A made-up source cannot appear.
+- A price is shown as verified only if the cited chunk contains that service name, that exact amount and no conflicting billing word (monthly vs one-time). Otherwise the line shows "To be confirmed" with `needs_review = true`, and the model's number is never shown.
+- Totals are computed in Python with Decimal. One-time and monthly fees are never added together.
+- No retrieved chunks means no model call and an empty proposal with a note.
+
+Limits (be honest about these in an interview):
+- Retrieval uses the first 1000 characters of the brief as the query, with k=4. If the price sits in a chunk that is not retrieved, the line becomes "To be confirmed". That is safe but not helpful.
+- Guardrails stop invented prices, sources and totals. They cannot stop a poisoned uploaded document that itself contains a fake price, which is why Phase 7 needs ownership checks and a human approving the draft.
+- Default provider is Claude (`anthropic==2.22.0`, model `claude-haiku-5-5`, the cheapest; try `claude-sonnet-5-5` if drafts are weak). Set `LLM_MODEL_NAME` in `backend\.env` to change it. Per the official docs, current Claude models reject `temperature` with a 400 error, so we never send it. `max_tokens` also counts the model's thinking tokens, so the default is 8000.
+- Why we switched from Gemini: the Gemini call timed out on Priya's network (APITimeoutError after 60 s) and was never diagnosed. The Gemini provider stays in the code, tested only with a stub, and was never run against the real service.
+- Gemini model search (Priya's account, 2026-12-17): `gemini-3.8-flash` was a guess from docs that disagree and hung (504 after ~14-24 s), as did `gemini-3.5/3.6/3.7-flash`. `gemini-2.5-flash` and `-lite` returned 404 (not available). Only `gemini-3.1-flash-lite` (1.3 s) and `gemini-3.5-flash-lite` (0.8 s) answered, found with `scripts\find_gemini_model.py`. The default is now `gemini-3.5-flash-lite`. A model that appears in the model list can still be unusable, so always test it.
+- Not compared yet: Claude vs Gemini draft quality. Only the checks are tested.
+
+First real run (`python scripts\check_llm.py`, Gemini `gemini-3.5-flash-lite`, one fictional brief about Sunrise Dental): 2 priced lines, both verified (Technical SEO Audit INR 15,000 one-time; SEO Growth (monthly) INR 45,000 monthly), totals one-time 15,000 and monthly 45,000, 5 scope items, 2 assumptions, 3 exclusions, 1 timeline, every item cited to the right document. Prices, scope, assumptions, exclusions and timeline were checked by hand against `proposal_seo_sunrise_dental.docx` and matched. The model also raised one sensible open question (the brief says Surat, the document says Ahmedabad). This is ONE run on a brief that names the same client as one of the stored documents, so it is an easy case, not a quality measurement. `Needs human review: False` only means every price was verified; it does not mean the draft is right (for example it reused the earlier client's 45,000 package instead of the cheaper SEO Starter 25,000, which is a judgement a human should make).
+- Not measured yet: how good the drafts are. Only the checks are tested. No quality numbers exist and none are claimed.
+
+Run: `python scripts\check_llm.py` (needs the 12 sample documents stored with the real model and `ANTHROPIC_API_KEY` in `backend\.env`). It prints citations, price status and review flags, never document text, the brief or the key.

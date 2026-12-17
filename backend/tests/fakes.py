@@ -25,3 +25,18 @@ class HashEmbedder:
             vec[slot] += 1.0
         norm = math.sqrt(sum(x * x for x in vec)) or 1.0
         return [x / norm for x in vec]
+
+
+class ScriptedLLM:
+    """A fake language model for tests: returns the prepared answers in order and records what it was asked."""
+    model_name = "scripted-fake-llm"
+
+    def __init__(self, *answers: str):
+        self.answers = list(answers)
+        self.calls: list[tuple[str, str]] = []  # (system, prompt)
+
+    def generate(self, system: str, prompt: str) -> str:
+        self.calls.append((system, prompt))
+        if not self.answers:
+            raise AssertionError("The fake LLM was called more often than the test expected.")
+        return self.answers.pop(0)

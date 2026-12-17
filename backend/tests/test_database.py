@@ -312,3 +312,20 @@ def test_unknown_recipe_stores_nothing(conn):
     with pytest.raises(UnknownRecipe):
         add_document(conn, OWNER_A, SAMPLES / "service_catalogue.docx", EMBEDDER, "made-up")
     assert repository.list_documents(conn, OWNER_A) == []
+
+
+# ---- Phase 5: retrieval feeds proposal generation ---------------------------------------------------
+def test_retrieved_chunks_flow_into_a_checked_proposal(conn):
+    import json
+    from app.services.proposal import generate_proposal
+    from tests.fakes import ScriptedLLM
+
+    store_all(conn)
+    found = retrieve(conn, OWNER_A, EMBEDDER, "SEO Starter monthly INR 25,000 rate card", k=20)
+    rate_card = next(h for h in found if "SEO Starter (monthly) INR 25,000" in h.text)
+    raw = json.dumps({"summary": "s", "line_items": [{"service": "SEO Starter", "quantity": 1, "unit_price": 25000,
+                                                      "billing": "monthly", "source": "C1"}]})
+    prop = generate_proposal("We need a monthly SEO plan.", [rate_card], ScriptedLLM(raw))
+    line = prop.line_items[0]
+    assert line.verified and line.citation.document_name == "pricing_and_terms.pdf"
+    assert line.citation.chunk_id == rate_card.chunk_id

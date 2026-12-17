@@ -5,6 +5,7 @@ so secrets are never hardcoded in the source code.
 """
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from pydantic import SecretStr
@@ -50,6 +51,17 @@ class Settings(BaseSettings):
     # Embeddings (Phase 3). The database column is vector(384), so this must match the model.
     embedding_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_dimensions: int = 384
+
+    # Proposal generation (Phase 5). Keys are SecretStr: never printed, never logged, backend only.
+    # llm_provider picks which company's model writes the draft. The rest of the app does not care which.
+    llm_provider: Literal["anthropic", "gemini"] = "anthropic"
+    anthropic_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    llm_model_name: str | None = None  # empty = use the provider's default (see app/ai/llm.py); set it in backend\.env to change
+    llm_temperature: float = 0.2  # used by Gemini only: current Claude models reject a temperature setting
+    llm_max_output_tokens: int = 8000  # the limit counts the model's "thinking" tokens too, so keep it generous
+    llm_timeout_seconds: float = 60.0
+    brief_max_chars: int = 4000
 
     # Reads variables from a .env file if present. Unknown variables are ignored,
     # so later phases can add keys to .env without breaking this phase.

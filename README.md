@@ -75,3 +75,13 @@ pytest -v
 ```
 Results are saved in `eval\results\`. Add this line to `.gitignore` so fake runs are never committed:
 `eval/results/FAKE-*`
+
+## Phase 5: generate a checked proposal
+Needs `ANTHROPIC_API_KEY=` in `backend\.env` (never commit it) and the 12 sample documents stored with the real model.
+From the project root with the venv active:
+```powershell
+pip install -r backend\requirements.txt      # adds anthropic (Claude) and google-genai (optional)
+python scripts\check_db.py --wipe            # only if the sample documents are not stored yet
+python scripts\check_llm.py                  # one real Gemini call, then the guardrail checks
+pytest -q
+```
