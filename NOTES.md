@@ -305,3 +305,21 @@ Decisions and why:
 Honest status: tested on PostgreSQL with pgvector in the Claude sandbox only; migration 005 has NOT yet run on your Supabase project. `ingestion_jobs` and the two chunk columns are unused for now. No tenant isolation by policy until DB-4.
 
 Interview points: expand/contract migrations; composite foreign keys as tenant isolation; why versioning matters (re-uploading a rate card must not silently change old proposals); a trigger-maintained counter; deferred constraints for a circular reference (document <-> current version).
+
+
+## Database phase DB-3: clients, pricing and proposals (done)
+
+What was built (additive; no existing table is touched):
+- `migrations/006_clients_pricing_proposals.sql`: `clients`, `client_briefs`, `services`, `pricing_items`, `proposals`, `proposal_versions`, `proposal_line_items`, `proposal_sources`, `proposal_approvals`; five trigger functions; RLS on, no policies yet (DB-4). Totals are not stored; Python still computes them.
+- Tests: `tests/test_db_proposals.py` (44).
+
+Decisions and why:
+- Price overlap is enforced by a trigger, not an exclusion constraint: the textbook way needs the `btree_gist` extension, which is not available in my test database and unverified on Supabase. The trigger locks the service row so two requests cannot both pass the check.
+- History (versions, lines, sources, approvals) cannot be edited. The tests found that `ON DELETE SET NULL` is itself an UPDATE and would be blocked, so exactly the link columns may be cleared to NULL and nothing else.
+- Deleting history is allowed only with its parent, or from code whose `current_user` differs from the login (`session_user`), which is what a SECURITY DEFINER privacy-deletion function (DB-4) will have. A flag a client could set would have been forgeable.
+- Status rules live in the database, so any future code path obeys them: legal transitions, a version before review, no approval while `needs_review` is true, no new version once approved.
+- A client's draft proposals go with the client, but a client with a proposal beyond draft cannot be deleted. The first design (plain foreign key) broke deleting a whole organization, which the tests showed.
+
+Honest status: tested on PostgreSQL 16 with pgvector in the Claude sandbox only; migration 006 has NOT run on your Supabase project (PostgreSQL 17). `pricing_items` is never filled by anything yet. No application code writes proposals into these tables yet.
+
+Interview points: immutable history tables and why an audit trail needs them; enforcing business rules (status machine) in the database; why you cannot rely on a flag the client could set; `ON DELETE SET NULL (column)`; locking a parent row to serialise concurrent checks; why totals are computed in code from exact decimals and not stored.

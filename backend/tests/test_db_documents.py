@@ -60,7 +60,7 @@ def test_005_keeps_existing_documents_and_chunks_and_adds_one_version_each(empty
         for i in range(2):
             c.execute("insert into chunks (document_id, owner_id, chunk_id, chunk_index, page_number, text, embedding)"
                       " values (%s,%s,%s,%s,1,'text',%s::vector)", (d, owner, f"c{n}-{i}", i, vec))
-    assert apply_migrations(c) == ["005_documents_versions.sql"]
+    assert apply_migrations(c, up_to="005") == ["005_documents_versions.sql"]
     assert c.execute("select count(*) from documents").fetchone()[0] == 2
     assert c.execute("select count(*) from chunks").fetchone()[0] == 4
     assert c.execute("select count(*) from documents where organization_id = owner_id and current_version_id = id and title = name").fetchone()[0] == 2
@@ -69,7 +69,7 @@ def test_005_keeps_existing_documents_and_chunks_and_adds_one_version_each(empty
     assert rows == [(1, "application/pdf", None, None, "completed")] * 2
     assert c.execute("select count(*) from organizations where id = %s", (owner,)).fetchone()[0] == 1   # the legacy organization exists
     assert kb_version(c, owner) == 2
-    assert apply_migrations(c) == []
+    assert apply_migrations(c, up_to="005") == []
 
 
 def test_005_creates_the_organization_of_an_owner_that_appeared_after_004(emptyconn):
@@ -78,7 +78,7 @@ def test_005_creates_the_organization_of_an_owner_that_appeared_after_004(emptyc
     late = uuid.UUID(int=777)    # stored AFTER migration 004 ran, so 004 never saw this owner
     c.execute("insert into documents (owner_id, name, file_type, file_hash, page_count, chunk_count, embedding_model)"
               " values (%s,'x.txt','txt',%s,1,1,'m')", (late, h("late")))
-    apply_migrations(c)
+    apply_migrations(c, up_to="005")
     assert c.execute("select slug from organizations where id = %s", (late,)).fetchone() == ("legacy-" + late.hex,)
 
 
@@ -290,4 +290,4 @@ def test_ingestion_jobs_go_with_their_version(two_orgs):
 
 
 def test_all_migrations_recorded(dbconn):
-    assert dbconn.execute("select count(*) from schema_migrations").fetchone()[0] == len(migration_files()) == 5
+    assert dbconn.execute("select count(*) from schema_migrations").fetchone()[0] == len(migration_files())
