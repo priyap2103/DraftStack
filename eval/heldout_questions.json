@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "notes": [
+    "HELD-OUT set B. Written by Claude AFTER reading the documents and AFTER seeing the first results, so it is NOT independent.",
+    "Purpose: a second set with different wording, not used to choose the title-header fix.",
+    "Replace or extend it with questions you write yourself, before reading the documents.",
+    "Same format and rules as retrieval_questions.json. All documents are FICTIONAL."
+  ],
+  "questions": [
+    {
+      "id": "h01",
+      "type": "price",
+      "question": "What would a basic company website cost me?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Business Website Development (up to 8 pages) INR 85,000"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "A Business Website of up to 8 pages is INR 85,000"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h02",
+      "type": "policy",
+      "question": "Can I stop a social media plan before 3 months are up?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "minimum commitment of 3 months"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h03",
+      "type": "exclusion",
+      "question": "Do I pay Google for my ads separately from your fee?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Advertising spend on Google, Meta or other platforms"
+          },
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "Ad spend is NOT included"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h04",
+      "type": "similar_work",
+      "question": "How fast did you deliver the eight articles for the tutoring company?",
+      "must_find": [
+        [
+          {
+            "document": "proposal_content_eduspark_tutors.txt",
+            "must_contain": "Estimated delivery: 2 weeks"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h05",
+      "type": "scope",
+      "question": "What do I get for the monthly website upkeep fee?",
+      "must_find": [
+        [
+          {
+            "document": "service_catalogue.docx",
+            "must_contain": "updates, backups, security checks and up to 2 hours of small edits"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h06",
+      "type": "policy",
+      "question": "When are monthly invoices due?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "invoiced on the 1st of each month and due within 7 days"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h07",
+      "type": "similar_work",
+      "question": "What total did you quote the transport company for their new site?",
+      "must_find": [
+        [
+          {
+            "document": "proposal_web_patel_logistics.txt",
+            "must_contain": "Total one-time fees: INR 85,000"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h08",
+      "type": "exclusion",
+      "question": "What was left out of the cafe's social media proposal?",
+      "must_find": [
+        [
+          {
+            "document": "proposal_social_fitfuel_cafe.docx",
+            "must_contain": "Replying to customer messages after 6 pm"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h09",
+      "type": "policy",
+      "question": "How long is a quote good for?",
+      "must_find": [
+        [
+          {
+            "document": "pricing_and_terms.pdf",
+            "must_contain": "Quotes are valid for 30 days from the date of the proposal"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "h10",
+      "type": "out_of_scope",
+      "question": "Do you build mobile apps for iPhone and Android?",
+      "must_find": []
+    }
+  ]
+}

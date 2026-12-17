@@ -27,3 +27,10 @@ build/
 # Never commit real user documents
 data/private/
 uploads/
+
+# Fake-embedder evaluation runs are only for checking the plumbing
+eval/results/FAKE-*
+
+# real-world test documents: downloaded by you, not committed (SOURCES.md is kept)
+data/real_docs/*
+!data/real_docs/SOURCES.md

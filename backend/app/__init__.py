@@ -1,1 +1,1 @@
-"""AgencyDesk backend package."""
+"""DraftStack backend package."""

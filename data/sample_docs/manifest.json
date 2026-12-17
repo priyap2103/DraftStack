@@ -1,0 +1,267 @@
+{
+  "rate_card": {
+    "seo_audit": {
+      "name": "Technical SEO Audit",
+      "amount": 15000,
+      "billing": "one_time"
+    },
+    "seo_starter": {
+      "name": "SEO Starter (monthly)",
+      "amount": 25000,
+      "billing": "monthly"
+    },
+    "seo_growth": {
+      "name": "SEO Growth (monthly)",
+      "amount": 45000,
+      "billing": "monthly"
+    },
+    "redesign_5": {
+      "name": "Website Redesign, up to 5 pages",
+      "amount": 60000,
+      "billing": "one_time"
+    },
+    "redesign_10": {
+      "name": "Website Redesign, up to 10 pages",
+      "amount": 110000,
+      "billing": "one_time"
+    },
+    "web_business": {
+      "name": "Business Website Development (up to 8 pages)",
+      "amount": 85000,
+      "billing": "one_time"
+    },
+    "web_ecommerce": {
+      "name": "E-commerce Website (up to 50 products)",
+      "amount": 150000,
+      "billing": "one_time"
+    },
+    "maintenance": {
+      "name": "Website Maintenance (monthly)",
+      "amount": 5000,
+      "billing": "monthly"
+    },
+    "ppc_setup": {
+      "name": "PPC Campaign Setup",
+      "amount": 10000,
+      "billing": "one_time"
+    },
+    "ppc_mgmt": {
+      "name": "PPC Management (monthly)",
+      "amount": 20000,
+      "billing": "monthly"
+    },
+    "social_12": {
+      "name": "Social Media, 3 platforms, 12 posts/month",
+      "amount": 30000,
+      "billing": "monthly"
+    },
+    "social_20": {
+      "name": "Social Media, 3 platforms, 20 posts/month",
+      "amount": 48000,
+      "billing": "monthly"
+    },
+    "blog_article": {
+      "name": "Blog Article (800 words)",
+      "amount": 1500,
+      "billing": "one_time"
+    },
+    "brand_identity": {
+      "name": "Logo and Brand Identity Kit",
+      "amount": 40000,
+      "billing": "one_time"
+    },
+    "brand_guide": {
+      "name": "Brand Guidelines Document",
+      "amount": 25000,
+      "billing": "one_time"
+    }
+  },
+  "min_ad_spend": 30000,
+  "documents": {
+    "service_catalogue.docx": {
+      "kind": "service"
+    },
+    "pricing_and_terms.pdf": {
+      "kind": "service"
+    },
+    "delivery_timelines_faq.txt": {
+      "kind": "service"
+    },
+    "proposal_seo_sunrise_dental.docx": {
+      "kind": "proposal",
+      "client": "Sunrise Dental Clinic (fictional)",
+      "topic": "SEO",
+      "items": [
+        [
+          "seo_audit",
+          1
+        ],
+        [
+          "seo_growth",
+          1
+        ]
+      ],
+      "totals": {
+        "one_time_total": 15000,
+        "monthly_total": 45000
+      }
+    },
+    "proposal_redesign_kavya_handloom.pdf": {
+      "kind": "proposal",
+      "client": "Kavya Handloom Studio (fictional)",
+      "topic": "Website redesign",
+      "items": [
+        [
+          "redesign_5",
+          1
+        ],
+        [
+          "maintenance",
+          1
+        ]
+      ],
+      "totals": {
+        "one_time_total": 60000,
+        "monthly_total": 5000
+      }
+    },
+    "proposal_web_patel_logistics.txt": {
+      "kind": "proposal",
+      "client": "Patel Logistics (fictional)",
+      "topic": "Website development",
+      "items": [
+        [
+          "web_business",
+          1
+        ],
+        [
+          "maintenance",
+          1
+        ]
+      ],
+      "totals": {
+        "one_time_total": 85000,
+        "monthly_total": 5000
+      }
+    },
+    "proposal_ppc_urbannest_realty.pdf": {
+      "kind": "proposal",
+      "client": "UrbanNest Realty (fictional)",
+      "topic": "PPC",
+      "items": [
+        [
+          "ppc_setup",
+          1
+        ],
+        [
+          "ppc_mgmt",
+          1
+        ]
+      ],
+      "totals": {
+        "one_time_total": 10000,
+        "monthly_total": 20000
+      }
+    },
+    "proposal_social_fitfuel_cafe.docx": {
+      "kind": "proposal",
+      "client": "FitFuel Cafe (fictional)",
+      "topic": "Social media",
+      "items": [
+        [
+          "social_12",
+          1
+        ]
+      ],
+      "totals": {
+        "monthly_total": 30000
+      }
+    },
+    "proposal_content_eduspark_tutors.txt": {
+      "kind": "proposal",
+      "client": "EduSpark Tutors (fictional)",
+      "topic": "Content writing",
+      "items": [
+        [
+          "blog_article",
+          8
+        ]
+      ],
+      "totals": {
+        "one_time_total": 12000
+      }
+    },
+    "proposal_branding_maple_mortar.pdf": {
+      "kind": "proposal",
+      "client": "Maple and Mortar Bakery (fictional)",
+      "topic": "Branding",
+      "items": [
+        [
+          "brand_identity",
+          1
+        ],
+        [
+          "brand_guide",
+          1
+        ]
+      ],
+      "totals": {
+        "one_time_total": 65000
+      }
+    },
+    "proposal_bundle_shopsutra_launch.docx": {
+      "kind": "proposal",
+      "client": "ShopSutra Home Decor (fictional)",
+      "topic": "Launch bundle (e-commerce + branding + SEO + social)",
+      "items": [
+        [
+          "brand_identity",
+          1
+        ],
+        [
+          "web_ecommerce",
+          1
+        ],
+        [
+          "seo_starter",
+          1
+        ],
+        [
+          "social_12",
+          1
+        ]
+      ],
+      "totals": {
+        "one_time_total": 190000,
+        "monthly_total": 55000
+      }
+    },
+    "proposal_bundle_orbit_physio.txt": {
+      "kind": "proposal",
+      "client": "Orbit Physiotherapy (fictional)",
+      "topic": "Growth bundle (redesign + SEO + PPC)",
+      "items": [
+        [
+          "redesign_10",
+          1
+        ],
+        [
+          "ppc_setup",
+          1
+        ],
+        [
+          "seo_growth",
+          1
+        ],
+        [
+          "ppc_mgmt",
+          1
+        ]
+      ],
+      "totals": {
+        "one_time_total": 120000,
+        "monthly_total": 65000
+      }
+    }
+  }
+}

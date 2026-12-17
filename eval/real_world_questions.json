@@ -1,0 +1,390 @@
+{
+  "version": 1,
+  "notes": [
+    "Questions for the real-world corpus: six GitHub site-policy documents (CC0), saved as .txt, taken from the github/site-policy repository.",
+    "Written by Claude after reading the documents, so NOT independent of the author. Types are loose labels reused from the agency set.",
+    "A retrieved chunk counts as relevant if it comes from the named document AND contains the must_contain text (case and whitespace ignored). Out-of-scope questions are not scored."
+  ],
+  "questions": [
+    {
+      "id": "r01",
+      "type": "policy",
+      "question": "How old do I need to be to open an account?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "You must be age 13 or older"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r02",
+      "type": "policy",
+      "question": "Can I have two free accounts?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "no more than one free Account"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r03",
+      "type": "policy",
+      "question": "Can my whole team log in with one shared username?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "a single login may not be shared by multiple people"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r04",
+      "type": "policy",
+      "question": "Do I get my money back if I downgrade in the middle of a month?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "no refunds or credits for partial months of service"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r05",
+      "type": "timeline",
+      "question": "How long do invoiced customers have to pay?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "within thirty (30) days of the GitHub invoice date"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r06",
+      "type": "timeline",
+      "question": "How long until my repositories are deleted after I close my account?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "delete your full profile and the Content of your repositories within 90 days of cancellation"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r07",
+      "type": "timeline",
+      "question": "How much warning do users get before the terms change?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "at least 30 days prior"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r08",
+      "type": "policy",
+      "question": "Which state's law governs the agreement?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "laws of the State of California"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r09",
+      "type": "scope",
+      "question": "Does the company use what I write to train AI?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "including by training AI Features"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r10",
+      "type": "scope",
+      "question": "Are automated accounts allowed at all?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "machine account is an Account set up by an individual human"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r11",
+      "type": "exclusion",
+      "question": "Can I run crypto mining on their servers?",
+      "must_find": [
+        [
+          {
+            "document": "github_acceptable_use_policies.txt",
+            "must_contain": "cryptocurrency mining"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r12",
+      "type": "exclusion",
+      "question": "What happens if my bandwidth use is far above other users?",
+      "must_find": [
+        [
+          {
+            "document": "github_acceptable_use_policies.txt",
+            "must_contain": "significantly excessive in relation to other users of similar features"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r13",
+      "type": "exclusion",
+      "question": "Can I scrape the site and use the emails I find for marketing?",
+      "must_find": [
+        [
+          {
+            "document": "github_acceptable_use_policies.txt",
+            "must_contain": "for spamming purposes, including for the purposes of sending unsolicited emails"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r14",
+      "type": "policy",
+      "question": "What can happen if I hit the API too often?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "temporary or permanent suspension of your Account"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r15",
+      "type": "policy",
+      "question": "If a copyright complaint is disputed, what does the complainant have to do to keep my content down?",
+      "must_find": [
+        [
+          {
+            "document": "github_dmca_takedown_policy.txt",
+            "must_contain": "initiate a legal action seeking a court order"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r16",
+      "type": "policy",
+      "question": "Will repeat copyright offenders lose their accounts?",
+      "must_find": [
+        [
+          {
+            "document": "github_dmca_takedown_policy.txt",
+            "must_contain": "disable and terminate the accounts of users who may infringe"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r17",
+      "type": "scope",
+      "question": "What can I do if my public project is being trolled?",
+      "must_find": [
+        [
+          {
+            "document": "github_community_guidelines.txt",
+            "must_contain": "temporary interaction limits"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r18",
+      "type": "policy",
+      "question": "How do I appeal if my account was restricted?",
+      "must_find": [
+        [
+          {
+            "document": "github_community_guidelines.txt",
+            "must_contain": "Appeal and Reinstatement form"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r19",
+      "type": "timeline",
+      "question": "How many free data requests can I make a year and how fast will they answer?",
+      "must_find": [
+        [
+          {
+            "document": "github_privacy_statement.txt",
+            "must_contain": "two free requests in any 12-month period"
+          }
+        ],
+        [
+          {
+            "document": "github_privacy_statement.txt",
+            "must_contain": "responding to your request within 45 days"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r20",
+      "type": "scope",
+      "question": "Who do I contact about data protection?",
+      "must_find": [
+        [
+          {
+            "document": "github_privacy_statement.txt",
+            "must_contain": "emailing our Data Protection Officer at dpo[at]github[dot]com"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r21",
+      "type": "policy",
+      "question": "Do they collect data from young children?",
+      "must_find": [
+        [
+          {
+            "document": "github_privacy_statement.txt",
+            "must_contain": "not intended for individuals under the age of 13"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r22",
+      "type": "policy",
+      "question": "Is personal information of minors under 16 sold or shared?",
+      "must_find": [
+        [
+          {
+            "document": "github_privacy_statement.txt",
+            "must_contain": "personal information of known minors under 16 years of age"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r23",
+      "type": "timeline",
+      "question": "How long does the device ID cookie last?",
+      "must_find": [
+        [
+          {
+            "document": "github_cookies.txt",
+            "must_contain": "track recognized devices for security purposes. | One year"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r24",
+      "type": "scope",
+      "question": "What is the LinkedIn lidc cookie used for?",
+      "must_find": [
+        [
+          {
+            "document": "github_cookies.txt",
+            "must_contain": "faciliatate data center selection"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r25",
+      "type": "scope",
+      "question": "Which cookie remembers my dark or light theme?",
+      "must_find": [
+        [
+          {
+            "document": "github_cookies.txt",
+            "must_contain": "indicate the user selected theme preference"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "r26",
+      "type": "multi_fact",
+      "question": "What happens to my data when I cancel, and can I get a copy?",
+      "must_find": [
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "delete your full profile and the Content of your repositories within 90 days of cancellation"
+          }
+        ],
+        [
+          {
+            "document": "github_terms_of_service.txt",
+            "must_contain": "You must make this request within 90 days of cancellation, termination, or downgrade"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "x1",
+      "type": "out_of_scope",
+      "question": "How much does GitHub Copilot cost per month?",
+      "must_find": []
+    },
+    {
+      "id": "x2",
+      "type": "out_of_scope",
+      "question": "How do I install Git on Windows?",
+      "must_find": []
+    },
+    {
+      "id": "x3",
+      "type": "out_of_scope",
+      "question": "Who is the chief executive of GitHub?",
+      "must_find": []
+    },
+    {
+      "id": "x4",
+      "type": "out_of_scope",
+      "question": "What is the maximum size of a single file I can upload?",
+      "must_find": []
+    },
+    {
+      "id": "x5",
+      "type": "out_of_scope",
+      "question": "Does the platform have a mobile app for iPhone?",
+      "must_find": []
+    }
+  ]
+}

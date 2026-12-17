@@ -1,0 +1,1014 @@
+{
+  "date": "2026-12-17T13:41:57",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_recipe": "plain",
+  "corpus": "real-world",
+  "fake_embedder": false,
+  "k": 4,
+  "chunk_size_chars": 800,
+  "chunk_overlap_chars": 150,
+  "documents": 6,
+  "questions_file_sha256": "23cb1886d7443eb39b700b14b26f81b3d3b183aabaf99b10b01eb67e41404cc3",
+  "questions_total": 31,
+  "questions_in_scope": 26,
+  "overall": {
+    "questions": 26,
+    "hit": 0.7307692307692307,
+    "precision": 0.19230769230769232,
+    "recall": 0.7115384615384616,
+    "mrr": 0.5801282051282052
+  },
+  "by_type": {
+    "exclusion": {
+      "questions": 3,
+      "hit": 0.6666666666666666,
+      "precision": 0.16666666666666666,
+      "recall": 0.6666666666666666,
+      "mrr": 0.6666666666666666
+    },
+    "multi_fact": {
+      "questions": 1,
+      "hit": 1.0,
+      "precision": 0.25,
+      "recall": 0.5,
+      "mrr": 1.0
+    },
+    "policy": {
+      "questions": 11,
+      "hit": 0.6363636363636364,
+      "precision": 0.1590909090909091,
+      "recall": 0.6363636363636364,
+      "mrr": 0.4848484848484848
+    },
+    "scope": {
+      "questions": 6,
+      "hit": 0.8333333333333334,
+      "precision": 0.25,
+      "recall": 0.8333333333333334,
+      "mrr": 0.5416666666666666
+    },
+    "timeline": {
+      "questions": 5,
+      "hit": 0.8,
+      "precision": 0.2,
+      "recall": 0.8,
+      "mrr": 0.7
+    }
+  },
+  "closest_chunk_distance": {
+    "in_scope_top1_distance": {
+      "min": 0.23,
+      "mean": 0.4612038461538462,
+      "max": 0.7014
+    },
+    "out_of_scope_top1_distance": {
+      "min": 0.3493,
+      "mean": 0.50478,
+      "max": 0.6429
+    }
+  },
+  "per_question": [
+    {
+      "id": "r01",
+      "type": "policy",
+      "chunk_ids": [
+        "b99f61303568-0016",
+        "b99f61303568-0015",
+        "b99f61303568-0014",
+        "b99f61303568-0010"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.3805,
+        0.5318,
+        0.5383,
+        0.5534
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "r02",
+      "type": "policy",
+      "chunk_ids": [
+        "b99f61303568-0015",
+        "b99f61303568-0017",
+        "b99f61303568-0012",
+        "b99f61303568-0014"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.4032,
+        0.407,
+        0.5753,
+        0.5979
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "r03",
+      "type": "policy",
+      "chunk_ids": [
+        "b99f61303568-0017",
+        "a66eb8ad9a5e-0024",
+        "003c1e50f08c-0010",
+        "b99f61303568-0015"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_privacy_statement.txt",
+        "github_community_guidelines.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.4145,
+        0.5864,
+        0.6506,
+        0.6708
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "r04",
+      "type": "policy",
+      "chunk_ids": [
+        "b99f61303568-0058",
+        "b99f61303568-0059",
+        "b99f61303568-0057",
+        "b99f61303568-0064"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.501,
+        0.6121,
+        0.6606,
+        0.6643
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "r05",
+      "type": "timeline",
+      "chunk_ids": [
+        "b99f61303568-0061",
+        "b99f61303568-0060",
+        "b99f61303568-0059",
+        "b99f61303568-0004"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.4659,
+        0.5236,
+        0.6138,
+        0.6785
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "r06",
+      "type": "timeline",
+      "chunk_ids": [
+        "b99f61303568-0064",
+        "b99f61303568-0065",
+        "a66eb8ad9a5e-0039",
+        "b99f61303568-0063"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_privacy_statement.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.2957,
+        0.4562,
+        0.4768,
+        0.5457
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "r07",
+      "type": "timeline",
+      "chunk_ids": [
+        "b99f61303568-0076",
+        "b99f61303568-0077",
+        "b99f61303568-0005",
+        "b99f61303568-0000"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.3812,
+        0.4925,
+        0.6074,
+        0.6604
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "r08",
+      "type": "policy",
+      "chunk_ids": [
+        "b99f61303568-0029",
+        "b99f61303568-0080",
+        "b99f61303568-0078",
+        "b99f61303568-0005"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.6426,
+        0.6454,
+        0.6556,
+        0.6593
+      ],
+      "relevant": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "first_relevant_rank": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333
+    },
+    {
+      "id": "r09",
+      "type": "scope",
+      "chunk_ids": [
+        "b99f61303568-0049",
+        "b99f61303568-0007",
+        "b99f61303568-0046",
+        "b99f61303568-0026"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.5718,
+        0.5803,
+        0.5829,
+        0.5977
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "first_relevant_rank": 4,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.25
+    },
+    {
+      "id": "r10",
+      "type": "scope",
+      "chunk_ids": [
+        "b99f61303568-0015",
+        "b99f61303568-0014",
+        "b99f61303568-0032",
+        "b99f61303568-0017"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.3146,
+        0.5072,
+        0.5272,
+        0.5405
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "r11",
+      "type": "exclusion",
+      "chunk_ids": [
+        "a66eb8ad9a5e-0022",
+        "b99f61303568-0015",
+        "6ff940adde66-0007",
+        "b99f61303568-0026"
+      ],
+      "documents": [
+        "github_privacy_statement.txt",
+        "github_terms_of_service.txt",
+        "github_acceptable_use_policies.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.7014,
+        0.7311,
+        0.7623,
+        0.7656
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "r12",
+      "type": "exclusion",
+      "chunk_ids": [
+        "6ff940adde66-0014",
+        "6ff940adde66-0013",
+        "6ff940adde66-0009",
+        "b99f61303568-0033"
+      ],
+      "documents": [
+        "github_acceptable_use_policies.txt",
+        "github_acceptable_use_policies.txt",
+        "github_acceptable_use_policies.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.5242,
+        0.5586,
+        0.5987,
+        0.614
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "r13",
+      "type": "exclusion",
+      "chunk_ids": [
+        "6ff940adde66-0011",
+        "a66eb8ad9a5e-0008",
+        "a66eb8ad9a5e-0010",
+        "6ff940adde66-0018"
+      ],
+      "documents": [
+        "github_acceptable_use_policies.txt",
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt",
+        "github_acceptable_use_policies.txt"
+      ],
+      "distances": [
+        0.4937,
+        0.501,
+        0.5229,
+        0.6455
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "r14",
+      "type": "policy",
+      "chunk_ids": [
+        "b99f61303568-0044",
+        "6ff940adde66-0009",
+        "6ff940adde66-0013",
+        "a66eb8ad9a5e-0060"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_acceptable_use_policies.txt",
+        "github_acceptable_use_policies.txt",
+        "github_privacy_statement.txt"
+      ],
+      "distances": [
+        0.5464,
+        0.5894,
+        0.6507,
+        0.6591
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "r15",
+      "type": "policy",
+      "chunk_ids": [
+        "0ee78d845059-0008",
+        "0ee78d845059-0024",
+        "0ee78d845059-0025",
+        "0ee78d845059-0007"
+      ],
+      "documents": [
+        "github_dmca_takedown_policy.txt",
+        "github_dmca_takedown_policy.txt",
+        "github_dmca_takedown_policy.txt",
+        "github_dmca_takedown_policy.txt"
+      ],
+      "distances": [
+        0.5046,
+        0.5157,
+        0.52,
+        0.5295
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "r16",
+      "type": "policy",
+      "chunk_ids": [
+        "b99f61303568-0064",
+        "b99f61303568-0041",
+        "b99f61303568-0065",
+        "0ee78d845059-0034"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_dmca_takedown_policy.txt"
+      ],
+      "distances": [
+        0.4817,
+        0.5478,
+        0.5595,
+        0.5873
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "r17",
+      "type": "scope",
+      "chunk_ids": [
+        "b99f61303568-0028",
+        "003c1e50f08c-0012",
+        "0ee78d845059-0023",
+        "b99f61303568-0031"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_community_guidelines.txt",
+        "github_dmca_takedown_policy.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.6346,
+        0.6584,
+        0.6592,
+        0.6706
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "r18",
+      "type": "policy",
+      "chunk_ids": [
+        "6ff940adde66-0020",
+        "003c1e50f08c-0016",
+        "a66eb8ad9a5e-0060",
+        "a66eb8ad9a5e-0071"
+      ],
+      "documents": [
+        "github_acceptable_use_policies.txt",
+        "github_community_guidelines.txt",
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt"
+      ],
+      "distances": [
+        0.4984,
+        0.5472,
+        0.5997,
+        0.6001
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "r19",
+      "type": "timeline",
+      "chunk_ids": [
+        "a66eb8ad9a5e-0060",
+        "b99f61303568-0033",
+        "a66eb8ad9a5e-0026",
+        "bb50f6d0fbf3-0025"
+      ],
+      "documents": [
+        "github_privacy_statement.txt",
+        "github_terms_of_service.txt",
+        "github_privacy_statement.txt",
+        "github_cookies.txt"
+      ],
+      "distances": [
+        0.4656,
+        0.529,
+        0.5685,
+        0.5885
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "r20",
+      "type": "scope",
+      "chunk_ids": [
+        "a66eb8ad9a5e-0029",
+        "a66eb8ad9a5e-0027",
+        "a66eb8ad9a5e-0005",
+        "a66eb8ad9a5e-0026"
+      ],
+      "documents": [
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt"
+      ],
+      "distances": [
+        0.343,
+        0.45,
+        0.4618,
+        0.5106
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "r21",
+      "type": "policy",
+      "chunk_ids": [
+        "a66eb8ad9a5e-0007",
+        "a66eb8ad9a5e-0067",
+        "a66eb8ad9a5e-0026",
+        "a66eb8ad9a5e-0027"
+      ],
+      "documents": [
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt"
+      ],
+      "distances": [
+        0.548,
+        0.5745,
+        0.581,
+        0.6173
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "r22",
+      "type": "policy",
+      "chunk_ids": [
+        "a66eb8ad9a5e-0067",
+        "a66eb8ad9a5e-0066",
+        "a66eb8ad9a5e-0064",
+        "a66eb8ad9a5e-0021"
+      ],
+      "documents": [
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt"
+      ],
+      "distances": [
+        0.23,
+        0.5141,
+        0.5353,
+        0.5476
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "r23",
+      "type": "timeline",
+      "chunk_ids": [
+        "a66eb8ad9a5e-0045",
+        "bb50f6d0fbf3-0016",
+        "bb50f6d0fbf3-0025",
+        "bb50f6d0fbf3-0018"
+      ],
+      "documents": [
+        "github_privacy_statement.txt",
+        "github_cookies.txt",
+        "github_cookies.txt",
+        "github_cookies.txt"
+      ],
+      "distances": [
+        0.355,
+        0.4403,
+        0.453,
+        0.4541
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "r24",
+      "type": "scope",
+      "chunk_ids": [
+        "bb50f6d0fbf3-0021",
+        "bb50f6d0fbf3-0020",
+        "bb50f6d0fbf3-0019",
+        "bb50f6d0fbf3-0022"
+      ],
+      "documents": [
+        "github_cookies.txt",
+        "github_cookies.txt",
+        "github_cookies.txt",
+        "github_cookies.txt"
+      ],
+      "distances": [
+        0.2667,
+        0.3006,
+        0.356,
+        0.3645
+      ],
+      "relevant": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "r25",
+      "type": "scope",
+      "chunk_ids": [
+        "a66eb8ad9a5e-0009",
+        "bb50f6d0fbf3-0002",
+        "a66eb8ad9a5e-0046",
+        "a66eb8ad9a5e-0045"
+      ],
+      "documents": [
+        "github_privacy_statement.txt",
+        "github_cookies.txt",
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt"
+      ],
+      "distances": [
+        0.6006,
+        0.6016,
+        0.6057,
+        0.6135
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "r26",
+      "type": "multi_fact",
+      "chunk_ids": [
+        "b99f61303568-0064",
+        "a66eb8ad9a5e-0027",
+        "b99f61303568-0063",
+        "a66eb8ad9a5e-0059"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_privacy_statement.txt",
+        "github_terms_of_service.txt",
+        "github_privacy_statement.txt"
+      ],
+      "distances": [
+        0.4264,
+        0.5184,
+        0.5281,
+        0.5351
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "x1",
+      "type": "out_of_scope",
+      "chunk_ids": [
+        "b99f61303568-0057",
+        "b99f61303568-0045",
+        "b99f61303568-0070",
+        "a66eb8ad9a5e-0006"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_privacy_statement.txt"
+      ],
+      "distances": [
+        0.3493,
+        0.4501,
+        0.4614,
+        0.4771
+      ]
+    },
+    {
+      "id": "x2",
+      "type": "out_of_scope",
+      "chunk_ids": [
+        "b99f61303568-0074",
+        "003c1e50f08c-0006",
+        "b99f61303568-0070",
+        "b99f61303568-0062"
+      ],
+      "documents": [
+        "github_terms_of_service.txt",
+        "github_community_guidelines.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.6041,
+        0.6492,
+        0.6593,
+        0.6747
+      ]
+    },
+    {
+      "id": "x3",
+      "type": "out_of_scope",
+      "chunk_ids": [
+        "a66eb8ad9a5e-0002",
+        "a66eb8ad9a5e-0035",
+        "b99f61303568-0039",
+        "a66eb8ad9a5e-0038"
+      ],
+      "documents": [
+        "github_privacy_statement.txt",
+        "github_privacy_statement.txt",
+        "github_terms_of_service.txt",
+        "github_privacy_statement.txt"
+      ],
+      "distances": [
+        0.3506,
+        0.3757,
+        0.4202,
+        0.4281
+      ]
+    },
+    {
+      "id": "x4",
+      "type": "out_of_scope",
+      "chunk_ids": [
+        "6ff940adde66-0014",
+        "0ee78d845059-0034",
+        "b99f61303568-0005",
+        "b99f61303568-0071"
+      ],
+      "documents": [
+        "github_acceptable_use_policies.txt",
+        "github_dmca_takedown_policy.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt"
+      ],
+      "distances": [
+        0.577,
+        0.7549,
+        0.7785,
+        0.7804
+      ]
+    },
+    {
+      "id": "x5",
+      "type": "out_of_scope",
+      "chunk_ids": [
+        "a66eb8ad9a5e-0048",
+        "b99f61303568-0068",
+        "b99f61303568-0054",
+        "a66eb8ad9a5e-0049"
+      ],
+      "documents": [
+        "github_privacy_statement.txt",
+        "github_terms_of_service.txt",
+        "github_terms_of_service.txt",
+        "github_privacy_statement.txt"
+      ],
+      "distances": [
+        0.6429,
+        0.7565,
+        0.7942,
+        0.8107
+      ]
+    }
+  ]
+}

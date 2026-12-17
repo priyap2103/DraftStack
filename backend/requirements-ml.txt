@@ -1,0 +1,4 @@
+# Heavy machine-learning dependencies (PyTorch is a large download).
+# Needed only to create real embeddings. The automated tests do NOT need this file.
+# Install with:  pip install -r requirements-ml.txt
+sentence-transformers==6.3.0

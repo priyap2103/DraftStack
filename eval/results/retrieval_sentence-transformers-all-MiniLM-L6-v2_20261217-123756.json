@@ -1,0 +1,1321 @@
+{
+  "date": "2026-12-17T12:37:56",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "fake_embedder": false,
+  "k": 4,
+  "chunk_size_chars": 800,
+  "chunk_overlap_chars": 150,
+  "documents": 12,
+  "questions_file_sha256": "392d5833a238f0e7d5e8039c8a8fb2aab7f77595e6ac6b6e7bf3fbe2825606f7",
+  "questions_total": 40,
+  "questions_in_scope": 35,
+  "overall": {
+    "questions": 35,
+    "hit": 0.8,
+    "precision": 0.22857142857142856,
+    "recall": 0.7857142857142857,
+    "mrr": 0.6190476190476191
+  },
+  "by_type": {
+    "exclusion": {
+      "questions": 4,
+      "hit": 0.75,
+      "precision": 0.25,
+      "recall": 0.75,
+      "mrr": 0.5
+    },
+    "multi_fact": {
+      "questions": 3,
+      "hit": 1.0,
+      "precision": 0.3333333333333333,
+      "recall": 0.8333333333333334,
+      "mrr": 0.8333333333333334
+    },
+    "policy": {
+      "questions": 6,
+      "hit": 0.6666666666666666,
+      "precision": 0.16666666666666666,
+      "recall": 0.6666666666666666,
+      "mrr": 0.5555555555555556
+    },
+    "price": {
+      "questions": 8,
+      "hit": 1.0,
+      "precision": 0.3125,
+      "recall": 1.0,
+      "mrr": 0.7708333333333334
+    },
+    "same_price_trap": {
+      "questions": 2,
+      "hit": 0.5,
+      "precision": 0.125,
+      "recall": 0.5,
+      "mrr": 0.5
+    },
+    "scope": {
+      "questions": 4,
+      "hit": 1.0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "mrr": 0.7083333333333334
+    },
+    "similar_work": {
+      "questions": 5,
+      "hit": 0.6,
+      "precision": 0.15,
+      "recall": 0.6,
+      "mrr": 0.5
+    },
+    "timeline": {
+      "questions": 3,
+      "hit": 0.6666666666666666,
+      "precision": 0.16666666666666666,
+      "recall": 0.6666666666666666,
+      "mrr": 0.4444444444444444
+    }
+  },
+  "closest_chunk_distance": {
+    "in_scope_top1_distance": {
+      "min": 0.2462,
+      "mean": 0.44008857142857144,
+      "max": 0.6449
+    },
+    "out_of_scope_top1_distance": {
+      "min": 0.4021,
+      "mean": 0.5469999999999999,
+      "max": 0.6425
+    }
+  },
+  "per_question": [
+    {
+      "id": "q01",
+      "type": "price",
+      "chunk_ids": [
+        "520f44cc1fea-0001",
+        "520f44cc1fea-0000",
+        "739ea32d4e2b-0000",
+        "56910601c134-0001"
+      ],
+      "documents": [
+        "proposal_seo_sunrise_dental.docx",
+        "proposal_seo_sunrise_dental.docx",
+        "pricing_and_terms.pdf",
+        "service_catalogue.docx"
+      ],
+      "distances": [
+        0.4142,
+        0.4999,
+        0.5338,
+        0.5382
+      ],
+      "relevant": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "first_relevant_rank": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333
+    },
+    {
+      "id": "q02",
+      "type": "price",
+      "chunk_ids": [
+        "520f44cc1fea-0001",
+        "ab676dec7321-0001",
+        "739ea32d4e2b-0000",
+        "473cb86c6be9-0001"
+      ],
+      "documents": [
+        "proposal_seo_sunrise_dental.docx",
+        "proposal_bundle_orbit_physio.txt",
+        "pricing_and_terms.pdf",
+        "proposal_bundle_shopsutra_launch.docx"
+      ],
+      "distances": [
+        0.2462,
+        0.3441,
+        0.4105,
+        0.4122
+      ],
+      "relevant": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "first_relevant_rank": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333
+    },
+    {
+      "id": "q03",
+      "type": "price",
+      "chunk_ids": [
+        "56910601c134-0002",
+        "473cb86c6be9-0001",
+        "9947b456c0e7-0001",
+        "739ea32d4e2b-0001"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_web_patel_logistics.txt",
+        "pricing_and_terms.pdf"
+      ],
+      "distances": [
+        0.3229,
+        0.4217,
+        0.4348,
+        0.4612
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q04",
+      "type": "price",
+      "chunk_ids": [
+        "56910601c134-0003",
+        "ab676dec7321-0001",
+        "498203c1986d-0000",
+        "498203c1986d-0001"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "proposal_bundle_orbit_physio.txt",
+        "proposal_ppc_urbannest_realty.pdf",
+        "proposal_ppc_urbannest_realty.pdf"
+      ],
+      "distances": [
+        0.3103,
+        0.3431,
+        0.404,
+        0.4315
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q05",
+      "type": "price",
+      "chunk_ids": [
+        "ac09fc26efcf-0000",
+        "56910601c134-0004",
+        "473cb86c6be9-0000",
+        "473cb86c6be9-0001"
+      ],
+      "documents": [
+        "proposal_branding_maple_mortar.pdf",
+        "service_catalogue.docx",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_bundle_shopsutra_launch.docx"
+      ],
+      "distances": [
+        0.406,
+        0.4264,
+        0.4944,
+        0.5367
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "q06",
+      "type": "price",
+      "chunk_ids": [
+        "56910601c134-0004",
+        "c38f6dddb57b-0001",
+        "dbab2417eb4d-0001",
+        "520f44cc1fea-0001"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "proposal_content_eduspark_tutors.txt",
+        "delivery_timelines_faq.txt",
+        "proposal_seo_sunrise_dental.docx"
+      ],
+      "distances": [
+        0.4327,
+        0.4485,
+        0.4863,
+        0.5375
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q07",
+      "type": "price",
+      "chunk_ids": [
+        "56910601c134-0003",
+        "dbab2417eb4d-0001",
+        "66bc5dbfd058-0000",
+        "66bc5dbfd058-0001"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "delivery_timelines_faq.txt",
+        "proposal_social_fitfuel_cafe.docx",
+        "proposal_social_fitfuel_cafe.docx"
+      ],
+      "distances": [
+        0.3522,
+        0.3811,
+        0.4468,
+        0.4471
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q08",
+      "type": "price",
+      "chunk_ids": [
+        "56910601c134-0001",
+        "739ea32d4e2b-0001",
+        "0475f594d7d3-0000",
+        "9947b456c0e7-0001"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "pricing_and_terms.pdf",
+        "proposal_redesign_kavya_handloom.pdf",
+        "proposal_web_patel_logistics.txt"
+      ],
+      "distances": [
+        0.3794,
+        0.413,
+        0.4433,
+        0.4513
+      ],
+      "relevant": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q09",
+      "type": "same_price_trap",
+      "chunk_ids": [
+        "520f44cc1fea-0001",
+        "56910601c134-0001",
+        "473cb86c6be9-0001",
+        "ab676dec7321-0001"
+      ],
+      "documents": [
+        "proposal_seo_sunrise_dental.docx",
+        "service_catalogue.docx",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_bundle_orbit_physio.txt"
+      ],
+      "distances": [
+        0.2502,
+        0.4022,
+        0.4036,
+        0.4172
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "q10",
+      "type": "same_price_trap",
+      "chunk_ids": [
+        "56910601c134-0004",
+        "ac09fc26efcf-0000",
+        "473cb86c6be9-0001",
+        "ac09fc26efcf-0001"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "proposal_branding_maple_mortar.pdf",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_branding_maple_mortar.pdf"
+      ],
+      "distances": [
+        0.304,
+        0.43,
+        0.4914,
+        0.5185
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q11",
+      "type": "scope",
+      "chunk_ids": [
+        "56910601c134-0001",
+        "520f44cc1fea-0001",
+        "56910601c134-0000",
+        "9947b456c0e7-0001"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "proposal_seo_sunrise_dental.docx",
+        "service_catalogue.docx",
+        "proposal_web_patel_logistics.txt"
+      ],
+      "distances": [
+        0.4739,
+        0.49,
+        0.5087,
+        0.5175
+      ],
+      "relevant": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "first_relevant_rank": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333
+    },
+    {
+      "id": "q12",
+      "type": "scope",
+      "chunk_ids": [
+        "56910601c134-0000",
+        "520f44cc1fea-0000",
+        "dbab2417eb4d-0000",
+        "520f44cc1fea-0001"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "proposal_seo_sunrise_dental.docx",
+        "delivery_timelines_faq.txt",
+        "proposal_seo_sunrise_dental.docx"
+      ],
+      "distances": [
+        0.5671,
+        0.5712,
+        0.6128,
+        0.6166
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q13",
+      "type": "scope",
+      "chunk_ids": [
+        "56910601c134-0002",
+        "9947b456c0e7-0002",
+        "0475f594d7d3-0002",
+        "473cb86c6be9-0001"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "proposal_web_patel_logistics.txt",
+        "proposal_redesign_kavya_handloom.pdf",
+        "proposal_bundle_shopsutra_launch.docx"
+      ],
+      "distances": [
+        0.5472,
+        0.6367,
+        0.6709,
+        0.68
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q14",
+      "type": "scope",
+      "chunk_ids": [
+        "0475f594d7d3-0001",
+        "56910601c134-0002",
+        "9947b456c0e7-0001",
+        "739ea32d4e2b-0001"
+      ],
+      "documents": [
+        "proposal_redesign_kavya_handloom.pdf",
+        "service_catalogue.docx",
+        "proposal_web_patel_logistics.txt",
+        "pricing_and_terms.pdf"
+      ],
+      "distances": [
+        0.4135,
+        0.4958,
+        0.5469,
+        0.5573
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "q15",
+      "type": "exclusion",
+      "chunk_ids": [
+        "56910601c134-0003",
+        "ab676dec7321-0001",
+        "dbab2417eb4d-0001",
+        "ab676dec7321-0002"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "proposal_bundle_orbit_physio.txt",
+        "delivery_timelines_faq.txt",
+        "proposal_bundle_orbit_physio.txt"
+      ],
+      "distances": [
+        0.3751,
+        0.3859,
+        0.3954,
+        0.3964
+      ],
+      "relevant": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q16",
+      "type": "exclusion",
+      "chunk_ids": [
+        "739ea32d4e2b-0003",
+        "0475f594d7d3-0000",
+        "56910601c134-0004",
+        "ac09fc26efcf-0001"
+      ],
+      "documents": [
+        "pricing_and_terms.pdf",
+        "proposal_redesign_kavya_handloom.pdf",
+        "service_catalogue.docx",
+        "proposal_branding_maple_mortar.pdf"
+      ],
+      "distances": [
+        0.5562,
+        0.5733,
+        0.578,
+        0.6211
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "q17",
+      "type": "exclusion",
+      "chunk_ids": [
+        "9947b456c0e7-0001",
+        "56910601c134-0002",
+        "0475f594d7d3-0001",
+        "498203c1986d-0001"
+      ],
+      "documents": [
+        "proposal_web_patel_logistics.txt",
+        "service_catalogue.docx",
+        "proposal_redesign_kavya_handloom.pdf",
+        "proposal_ppc_urbannest_realty.pdf"
+      ],
+      "distances": [
+        0.3955,
+        0.4076,
+        0.4497,
+        0.5342
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "q18",
+      "type": "exclusion",
+      "chunk_ids": [
+        "56910601c134-0000",
+        "56910601c134-0001",
+        "520f44cc1fea-0001",
+        "520f44cc1fea-0000"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "service_catalogue.docx",
+        "proposal_seo_sunrise_dental.docx",
+        "proposal_seo_sunrise_dental.docx"
+      ],
+      "distances": [
+        0.6449,
+        0.6456,
+        0.6535,
+        0.7
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "q19",
+      "type": "timeline",
+      "chunk_ids": [
+        "56910601c134-0001",
+        "56910601c134-0002",
+        "dbab2417eb4d-0000",
+        "739ea32d4e2b-0001"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "service_catalogue.docx",
+        "delivery_timelines_faq.txt",
+        "pricing_and_terms.pdf"
+      ],
+      "distances": [
+        0.3706,
+        0.3831,
+        0.4408,
+        0.4711
+      ],
+      "relevant": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "first_relevant_rank": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333
+    },
+    {
+      "id": "q20",
+      "type": "timeline",
+      "chunk_ids": [
+        "56910601c134-0003",
+        "739ea32d4e2b-0002",
+        "dbab2417eb4d-0001",
+        "498203c1986d-0000"
+      ],
+      "documents": [
+        "service_catalogue.docx",
+        "pricing_and_terms.pdf",
+        "delivery_timelines_faq.txt",
+        "proposal_ppc_urbannest_realty.pdf"
+      ],
+      "distances": [
+        0.4561,
+        0.4803,
+        0.5034,
+        0.5249
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "q21",
+      "type": "timeline",
+      "chunk_ids": [
+        "dbab2417eb4d-0001",
+        "9947b456c0e7-0002",
+        "473cb86c6be9-0002",
+        "66bc5dbfd058-0000"
+      ],
+      "documents": [
+        "delivery_timelines_faq.txt",
+        "proposal_web_patel_logistics.txt",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_social_fitfuel_cafe.docx"
+      ],
+      "distances": [
+        0.5667,
+        0.6844,
+        0.685,
+        0.7009
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q22",
+      "type": "policy",
+      "chunk_ids": [
+        "739ea32d4e2b-0002",
+        "dbab2417eb4d-0002",
+        "498203c1986d-0001",
+        "473cb86c6be9-0001"
+      ],
+      "documents": [
+        "pricing_and_terms.pdf",
+        "delivery_timelines_faq.txt",
+        "proposal_ppc_urbannest_realty.pdf",
+        "proposal_bundle_shopsutra_launch.docx"
+      ],
+      "distances": [
+        0.4085,
+        0.6013,
+        0.6156,
+        0.6176
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q23",
+      "type": "policy",
+      "chunk_ids": [
+        "520f44cc1fea-0001",
+        "56910601c134-0001",
+        "739ea32d4e2b-0002",
+        "0475f594d7d3-0001"
+      ],
+      "documents": [
+        "proposal_seo_sunrise_dental.docx",
+        "service_catalogue.docx",
+        "pricing_and_terms.pdf",
+        "proposal_redesign_kavya_handloom.pdf"
+      ],
+      "distances": [
+        0.4859,
+        0.5606,
+        0.589,
+        0.5917
+      ],
+      "relevant": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "first_relevant_rank": 3,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333
+    },
+    {
+      "id": "q24",
+      "type": "policy",
+      "chunk_ids": [
+        "739ea32d4e2b-0002",
+        "ac09fc26efcf-0001",
+        "0475f594d7d3-0001",
+        "c38f6dddb57b-0001"
+      ],
+      "documents": [
+        "pricing_and_terms.pdf",
+        "proposal_branding_maple_mortar.pdf",
+        "proposal_redesign_kavya_handloom.pdf",
+        "proposal_content_eduspark_tutors.txt"
+      ],
+      "distances": [
+        0.6241,
+        0.6892,
+        0.7108,
+        0.7253
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q25",
+      "type": "policy",
+      "chunk_ids": [
+        "473cb86c6be9-0001",
+        "dbab2417eb4d-0002",
+        "473cb86c6be9-0002",
+        "ab676dec7321-0002"
+      ],
+      "documents": [
+        "proposal_bundle_shopsutra_launch.docx",
+        "delivery_timelines_faq.txt",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_bundle_orbit_physio.txt"
+      ],
+      "distances": [
+        0.479,
+        0.484,
+        0.484,
+        0.4843
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "q26",
+      "type": "policy",
+      "chunk_ids": [
+        "0475f594d7d3-0001",
+        "56910601c134-0002",
+        "9947b456c0e7-0001",
+        "0475f594d7d3-0000"
+      ],
+      "documents": [
+        "proposal_redesign_kavya_handloom.pdf",
+        "service_catalogue.docx",
+        "proposal_web_patel_logistics.txt",
+        "proposal_redesign_kavya_handloom.pdf"
+      ],
+      "distances": [
+        0.629,
+        0.6441,
+        0.6611,
+        0.676
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "q27",
+      "type": "policy",
+      "chunk_ids": [
+        "dbab2417eb4d-0002",
+        "ac09fc26efcf-0002",
+        "56910601c134-0004",
+        "498203c1986d-0002"
+      ],
+      "documents": [
+        "delivery_timelines_faq.txt",
+        "proposal_branding_maple_mortar.pdf",
+        "service_catalogue.docx",
+        "proposal_ppc_urbannest_realty.pdf"
+      ],
+      "distances": [
+        0.5052,
+        0.7823,
+        0.7835,
+        0.7965
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q28",
+      "type": "similar_work",
+      "chunk_ids": [
+        "739ea32d4e2b-0001",
+        "0475f594d7d3-0000",
+        "9947b456c0e7-0001",
+        "56910601c134-0002"
+      ],
+      "documents": [
+        "pricing_and_terms.pdf",
+        "proposal_redesign_kavya_handloom.pdf",
+        "proposal_web_patel_logistics.txt",
+        "service_catalogue.docx"
+      ],
+      "distances": [
+        0.4305,
+        0.4404,
+        0.4679,
+        0.4843
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "q29",
+      "type": "similar_work",
+      "chunk_ids": [
+        "498203c1986d-0000",
+        "dbab2417eb4d-0001",
+        "739ea32d4e2b-0001",
+        "ac09fc26efcf-0002"
+      ],
+      "documents": [
+        "proposal_ppc_urbannest_realty.pdf",
+        "delivery_timelines_faq.txt",
+        "pricing_and_terms.pdf",
+        "proposal_branding_maple_mortar.pdf"
+      ],
+      "distances": [
+        0.4625,
+        0.6155,
+        0.6328,
+        0.6366
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q30",
+      "type": "similar_work",
+      "chunk_ids": [
+        "473cb86c6be9-0001",
+        "473cb86c6be9-0002",
+        "ac09fc26efcf-0001",
+        "ab676dec7321-0002"
+      ],
+      "documents": [
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_branding_maple_mortar.pdf",
+        "proposal_bundle_orbit_physio.txt"
+      ],
+      "distances": [
+        0.3779,
+        0.4258,
+        0.4834,
+        0.485
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q31",
+      "type": "similar_work",
+      "chunk_ids": [
+        "ab676dec7321-0002",
+        "473cb86c6be9-0001",
+        "ab676dec7321-0000",
+        "498203c1986d-0001"
+      ],
+      "documents": [
+        "proposal_bundle_orbit_physio.txt",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_bundle_orbit_physio.txt",
+        "proposal_ppc_urbannest_realty.pdf"
+      ],
+      "distances": [
+        0.4428,
+        0.4859,
+        0.5209,
+        0.5289
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "q32",
+      "type": "similar_work",
+      "chunk_ids": [
+        "ac09fc26efcf-0000",
+        "56910601c134-0004",
+        "473cb86c6be9-0000",
+        "9947b456c0e7-0002"
+      ],
+      "documents": [
+        "proposal_branding_maple_mortar.pdf",
+        "service_catalogue.docx",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_web_patel_logistics.txt"
+      ],
+      "distances": [
+        0.4633,
+        0.6331,
+        0.6481,
+        0.686
+      ],
+      "relevant": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": null,
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0
+    },
+    {
+      "id": "q33",
+      "type": "multi_fact",
+      "chunk_ids": [
+        "520f44cc1fea-0001",
+        "56910601c134-0003",
+        "473cb86c6be9-0001",
+        "dbab2417eb4d-0001"
+      ],
+      "documents": [
+        "proposal_seo_sunrise_dental.docx",
+        "service_catalogue.docx",
+        "proposal_bundle_shopsutra_launch.docx",
+        "delivery_timelines_faq.txt"
+      ],
+      "distances": [
+        0.3321,
+        0.3549,
+        0.3839,
+        0.3939
+      ],
+      "relevant": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "first_relevant_rank": 2,
+      "precision": 0.25,
+      "recall": 0.5,
+      "reciprocal_rank": 0.5
+    },
+    {
+      "id": "q34",
+      "type": "multi_fact",
+      "chunk_ids": [
+        "739ea32d4e2b-0001",
+        "0475f594d7d3-0000",
+        "56910601c134-0001",
+        "9947b456c0e7-0001"
+      ],
+      "documents": [
+        "pricing_and_terms.pdf",
+        "proposal_redesign_kavya_handloom.pdf",
+        "service_catalogue.docx",
+        "proposal_web_patel_logistics.txt"
+      ],
+      "distances": [
+        0.4253,
+        0.4416,
+        0.4778,
+        0.5197
+      ],
+      "relevant": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "q35",
+      "type": "multi_fact",
+      "chunk_ids": [
+        "739ea32d4e2b-0002",
+        "c38f6dddb57b-0001",
+        "ac09fc26efcf-0001",
+        "0475f594d7d3-0001"
+      ],
+      "documents": [
+        "pricing_and_terms.pdf",
+        "proposal_content_eduspark_tutors.txt",
+        "proposal_branding_maple_mortar.pdf",
+        "proposal_redesign_kavya_handloom.pdf"
+      ],
+      "distances": [
+        0.5521,
+        0.6693,
+        0.6698,
+        0.6708
+      ],
+      "relevant": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "first_relevant_rank": 1,
+      "precision": 0.25,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0
+    },
+    {
+      "id": "o1",
+      "type": "out_of_scope",
+      "chunk_ids": [
+        "66bc5dbfd058-0001",
+        "498203c1986d-0001",
+        "0475f594d7d3-0001",
+        "ab676dec7321-0002"
+      ],
+      "documents": [
+        "proposal_social_fitfuel_cafe.docx",
+        "proposal_ppc_urbannest_realty.pdf",
+        "proposal_redesign_kavya_handloom.pdf",
+        "proposal_bundle_orbit_physio.txt"
+      ],
+      "distances": [
+        0.4769,
+        0.5328,
+        0.5629,
+        0.5827
+      ]
+    },
+    {
+      "id": "o2",
+      "type": "out_of_scope",
+      "chunk_ids": [
+        "66bc5dbfd058-0000",
+        "0475f594d7d3-0000",
+        "56910601c134-0002",
+        "498203c1986d-0000"
+      ],
+      "documents": [
+        "proposal_social_fitfuel_cafe.docx",
+        "proposal_redesign_kavya_handloom.pdf",
+        "service_catalogue.docx",
+        "proposal_ppc_urbannest_realty.pdf"
+      ],
+      "distances": [
+        0.6261,
+        0.642,
+        0.6872,
+        0.6997
+      ]
+    },
+    {
+      "id": "o3",
+      "type": "out_of_scope",
+      "chunk_ids": [
+        "498203c1986d-0001",
+        "473cb86c6be9-0001",
+        "ab676dec7321-0002",
+        "ab676dec7321-0001"
+      ],
+      "documents": [
+        "proposal_ppc_urbannest_realty.pdf",
+        "proposal_bundle_shopsutra_launch.docx",
+        "proposal_bundle_orbit_physio.txt",
+        "proposal_bundle_orbit_physio.txt"
+      ],
+      "distances": [
+        0.5874,
+        0.6024,
+        0.6059,
+        0.6221
+      ]
+    },
+    {
+      "id": "o4",
+      "type": "out_of_scope",
+      "chunk_ids": [
+        "498203c1986d-0000",
+        "520f44cc1fea-0000",
+        "9947b456c0e7-0000",
+        "739ea32d4e2b-0000"
+      ],
+      "documents": [
+        "proposal_ppc_urbannest_realty.pdf",
+        "proposal_seo_sunrise_dental.docx",
+        "proposal_web_patel_logistics.txt",
+        "pricing_and_terms.pdf"
+      ],
+      "distances": [
+        0.6425,
+        0.7505,
+        0.7864,
+        0.7936
+      ]
+    },
+    {
+      "id": "o5",
+      "type": "out_of_scope",
+      "chunk_ids": [
+        "66bc5dbfd058-0001",
+        "498203c1986d-0001",
+        "520f44cc1fea-0001",
+        "56910601c134-0003"
+      ],
+      "documents": [
+        "proposal_social_fitfuel_cafe.docx",
+        "proposal_ppc_urbannest_realty.pdf",
+        "proposal_seo_sunrise_dental.docx",
+        "service_catalogue.docx"
+      ],
+      "distances": [
+        0.4021,
+        0.4453,
+        0.5019,
+        0.5292
+      ]
+    }
+  ]
+}
