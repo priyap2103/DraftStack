@@ -35,3 +35,53 @@ frontend/        Streamlit app (later phase)
 data/sample_docs fictional agency documents (Phase 1)
 eval/            evaluation datasets and results (later phases)
 ```
+
+## Phase 1: regenerate the fictional documents
+Run from the project root (the folder containing `backend` and `scripts`), with the venv active:
+```powershell
+python scripts\generate_knowledge_base.py
+cd backend
+pytest -v
+```
+
+## Phase 2: see how documents are split
+From the project root with the venv active:
+```powershell
+python scripts\inspect_chunks.py
+python scripts\inspect_chunks.py pricing_and_terms.pdf   # also print that file's chunks
+cd backend
+pytest -v
+```
+
+## Phase 3: database and embeddings
+Needs a Supabase project with pgvector on, and `DATABASE_URL` in `backend\.env` (never commit it).
+From the project root with the venv active:
+```powershell
+pip install -r backend\requirements.txt
+python scripts\check_db.py --fake-embedder     # database check only, fast
+pip install -r backend\requirements-ml.txt     # large download (PyTorch)
+python scripts\check_db.py --wipe              # real model; --wipe replaces the fake vectors
+cd backend
+pytest -v                                      # database tests are skipped unless TEST_DATABASE_URL is set
+```
+
+## Phase 4: retrieval and evaluation
+From the project root with the venv active (the 12 sample documents must be stored with the REAL model first):
+```powershell
+python scripts\check_db.py --wipe      # only if you stored fake vectors before
+python scripts\run_eval.py             # asks 40 questions, prints Hit@4, Precision@4, Recall@4 and MRR
+cd backend
+pytest -v
+```
+Results are saved in `eval\results\`. Add this line to `.gitignore` so fake runs are never committed:
+`eval/results/FAKE-*`
+
+## Phase 5: generate a checked proposal
+Needs `ANTHROPIC_API_KEY=` in `backend\.env` (never commit it) and the 12 sample documents stored with the real model.
+From the project root with the venv active:
+```powershell
+pip install -r backend\requirements.txt      # adds anthropic (Claude) and google-genai (optional)
+python scripts\check_db.py --wipe            # only if the sample documents are not stored yet
+python scripts\check_llm.py                  # one real Gemini call, then the guardrail checks
+pytest -q
+```

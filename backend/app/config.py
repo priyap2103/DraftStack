@@ -4,8 +4,28 @@ All settings come from environment variables (or a local .env file),
 so secrets are never hardcoded in the source code.
 """
 from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+from uuid import NAMESPACE_URL, UUID, uuid5
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# backend/.env, found from this file's location so it works no matter which folder you run from.
+ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+
+# Until real login exists (Phase 7), every request acts as this one fixed development user.
+DEV_OWNER_ID = UUID("00000000-0000-0000-0000-000000000001")
+SAMPLE_CORPUS = "agency-sample"
+
+
+def owner_for_corpus(name: str) -> UUID:
+    """A fixed fake owner for each named test corpus, so real-world test documents never mix with the
+    12 sample documents. The same name always gives the same id. Development tooling only: real users
+    come from authentication in a later phase, never from a name."""
+    if name == SAMPLE_CORPUS:
+        return DEV_OWNER_ID
+    return uuid5(NAMESPACE_URL, f"agencydesk-test-corpus:{name}")
 
 
 class Settings(BaseSettings):
@@ -21,9 +41,31 @@ class Settings(BaseSettings):
     chunk_size_chars: int = 800
     chunk_overlap_chars: int = 150
 
+    # Retrieval (Phase 4): how many chunks to fetch for a question.
+    retrieval_top_k: int = 4
+
+    # Database (Phase 3). SecretStr hides the value in print(), repr() and logs.
+    # Read it only with .get_secret_value(), and only where we connect.
+    database_url: SecretStr | None = None
+
+    # Embeddings (Phase 3). The database column is vector(384), so this must match the model.
+    embedding_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_dimensions: int = 384
+
+    # Proposal generation (Phase 5). Keys are SecretStr: never printed, never logged, backend only.
+    # llm_provider picks which company's model writes the draft. The rest of the app does not care which.
+    llm_provider: Literal["anthropic", "gemini"] = "anthropic"
+    anthropic_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    llm_model_name: str | None = None  # empty = use the provider's default (see app/ai/llm.py); set it in backend\.env to change
+    llm_temperature: float = 0.2  # used by Gemini only: current Claude models reject a temperature setting
+    llm_max_output_tokens: int = 8000  # the limit counts the model's "thinking" tokens too, so keep it generous
+    llm_timeout_seconds: float = 60.0
+    brief_max_chars: int = 4000
+
     # Reads variables from a .env file if present. Unknown variables are ignored,
     # so later phases can add keys to .env without breaking this phase.
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
 
 @lru_cache
