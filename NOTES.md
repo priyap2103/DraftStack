@@ -286,3 +286,22 @@ Decisions and why:
 Honest status: tested on PostgreSQL with pgvector in the Claude sandbox only. NOT yet run on the real Supabase project. No tenant isolation by policy exists yet (DB-4); the backend still filters by `owner_id`.
 
 Interview points: why tenancy is on organizations and not users; why constraints live in the database as well as in Python; what a deferred constraint is; why a transaction-local setting cannot leak between pooled requests; why migrations are additive ("expand, then contract").
+
+
+## Database phase DB-2: documents and knowledge base (done)
+
+What was built (additive; every old column and constraint is kept):
+- `migrations/005_documents_versions.sql`: `documents` gets `organization_id`, `title`, `created_by`, `status`, `current_version_id`; new tables `document_versions`, `ingestion_jobs`, `knowledge_base_versions`; `chunks` gets `organization_id`, `document_version_id` (plus unused `token_count`, `service_type`). Existing rows are copied forward: one version 1 per document (the document id is reused as the version id), `organization_id` = `owner_id`. RLS is on for the new tables, no policies yet (DB-4).
+- `app/database/repository.py`: every function now takes and filters by `organization_id`; `save_document` also writes the version and links the chunks; search and `get_chunks` use only the current version; `ensure_dev_workspace()` is for scripts and tests only. `knowledge_base.py` and `retrieval.py` only had a parameter renamed.
+- `scripts/check_db.py` and `scripts/ingest_folder.py` call `ensure_dev_workspace` first (a fake workspace per fixed fake id).
+- Tests: `tests/test_db_documents.py` (35, including migration 005 on a populated database and on an empty one).
+
+Decisions and why:
+- `owner_id` is kept and held equal to `organization_id` by a temporary CHECK: if the new code had a bug, the old column still matches, and removing both is a separate "contract" step that needs approval.
+- The embedding model and recipe live on the version, not on each chunk: all chunks of a version are embedded together, so mixing models inside a version is impossible.
+- Composite foreign keys everywhere, so a chunk cannot point at a version of another organization even if the Python code is wrong.
+- The knowledge-base counter is trigger-driven, so no code path can forget it; the trigger skips an organization that is being deleted.
+
+Honest status: tested on PostgreSQL with pgvector in the Claude sandbox only; migration 005 has NOT yet run on your Supabase project. `ingestion_jobs` and the two chunk columns are unused for now. No tenant isolation by policy until DB-4.
+
+Interview points: expand/contract migrations; composite foreign keys as tenant isolation; why versioning matters (re-uploading a rate card must not silently change old proposals); a trigger-maintained counter; deferred constraints for a circular reference (document <-> current version).

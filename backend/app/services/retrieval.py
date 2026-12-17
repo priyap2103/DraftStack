@@ -19,7 +19,7 @@ class InvalidQuestion(ValueError):
     """The question is empty or too long. The message is safe to show."""
 
 
-def retrieve(conn: psycopg.Connection, owner_id: UUID, embedder: EmbeddingProvider,
+def retrieve(conn: psycopg.Connection, organization_id: UUID, embedder: EmbeddingProvider,
              question: str, k: int | None = None) -> list[SearchHit]:
     question = (question or "").strip()
     if not question:
@@ -27,4 +27,4 @@ def retrieve(conn: psycopg.Connection, owner_id: UUID, embedder: EmbeddingProvid
     if len(question) > MAX_QUESTION_CHARS:
         raise InvalidQuestion(f"The question is too long (limit {MAX_QUESTION_CHARS} characters).")
     k = get_settings().retrieval_top_k if k is None else k
-    return repository.search_chunks(conn, owner_id, embedder.embed_query(question), k)
+    return repository.search_chunks(conn, organization_id, embedder.embed_query(question), k)

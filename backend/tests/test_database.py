@@ -36,6 +36,8 @@ def conn():
     c.execute(sql.SQL("create schema {}").format(sql.Identifier(schema)))
     c.execute(sql.SQL("set search_path to {}, public, extensions").format(sql.Identifier(schema)))
     apply_migrations(c)
+    for org in (OWNER_A, OWNER_B):      # documents must belong to an organization that exists
+        repository.ensure_dev_workspace(c, org)
     yield c
     c.execute(sql.SQL("drop schema {} cascade").format(sql.Identifier(schema)))
     c.close()
@@ -130,10 +132,11 @@ def test_database_itself_rejects_a_chunk_with_the_wrong_owner(conn):
     """Even if our Python code had a bug, the foreign key stops a chunk pointing at someone else's document."""
     a = add_document(conn, OWNER_A, SAMPLES / "service_catalogue.docx", EMBEDDER)
     vec = repository.to_vector_literal(EMBEDDER.embed_query("x"))
+    version = conn.execute("select current_version_id from documents where id = %s", (a.document_id,)).fetchone()[0]
     with pytest.raises(errors.ForeignKeyViolation):
         conn.execute(
-            "insert into chunks (document_id, owner_id, chunk_id, chunk_index, text, embedding)"
-            " values (%s, %s, 'evil-0', 999, 'x', %s::vector)", (a.document_id, OWNER_B, vec))
+            "insert into chunks (document_id, document_version_id, organization_id, owner_id, chunk_id, chunk_index, text, embedding)"
+            " values (%s, %s, %s, %s, 'evil-0', 999, 'x', %s::vector)", (a.document_id, version, OWNER_B, OWNER_B, vec))
 
 
 def test_a_failure_halfway_leaves_nothing_behind(conn):

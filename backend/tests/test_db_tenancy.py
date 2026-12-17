@@ -233,13 +233,13 @@ def test_existing_documents_get_one_legacy_organization_per_owner_and_nothing_is
                           " values (%s,'f.txt','txt',%s,1,1,'m') returning id", (owner, hashlib.sha256(f"{owner}{n}".encode()).hexdigest())).fetchone()[0]
             ids.append(d)
     before = c.execute("select count(*) from documents").fetchone()[0]
-    assert apply_migrations(c) == ["003_identity_tenancy.sql", "004_legacy_organizations.sql"]
+    assert apply_migrations(c, up_to="004") == ["003_identity_tenancy.sql", "004_legacy_organizations.sql"]
     assert c.execute("select count(*) from documents").fetchone()[0] == before == 4         # data untouched
     orgs = c.execute("select id, slug, name, settings from organizations order by id").fetchall()
     assert [o[0] for o in orgs] == [uuid.UUID(int=101), uuid.UUID(int=102)]                  # id reused from owner_id
     assert all(o[1].startswith("legacy-") and len(o[1]) == 39 and o[2] == "Legacy workspace" and o[3] == {"legacy": True} for o in orgs)
     assert c.execute("select count(*) from organization_memberships").fetchone()[0] == 0     # nobody invented as a member
-    assert apply_migrations(c) == []                                                          # second run: nothing changes
+    assert apply_migrations(c, up_to="004") == []                                             # second run: nothing changes
     assert c.execute("select count(*) from organizations").fetchone()[0] == 2
 
 

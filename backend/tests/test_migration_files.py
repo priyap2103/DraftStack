@@ -67,8 +67,8 @@ def test_every_new_table_locks_the_public_api_with_row_level_security():
             assert re.search(rf"alter table {table}\s+enable row level security", code), f"{name}: {table} has no RLS"
 
 
-def test_phase_db1_files_say_how_to_undo_them():
-    for name in ("003_identity_tenancy.sql", "004_legacy_organizations.sql"):
+def test_db_migration_files_say_how_to_undo_them():
+    for name in ("003_identity_tenancy.sql", "004_legacy_organizations.sql", "005_documents_versions.sql"):
         assert "HOW TO UNDO" in RAW[name]
 
 

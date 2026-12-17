@@ -47,6 +47,7 @@ def main() -> int:
         print(f"FAIL: {exc}")
         return 1
     owner = owner_for_corpus(args.corpus)
+    repository.ensure_dev_workspace(conn, owner)   # development only: a fake workspace per test corpus
     if args.wipe:
         for d in repository.list_documents(conn, owner):
             repository.delete_document(conn, owner, d.id)

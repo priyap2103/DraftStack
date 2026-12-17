@@ -50,6 +50,8 @@ def main() -> int:
     ext = conn.execute("select extversion from pg_extension where extname = 'vector'").fetchone()
     print(f"pgvector extension: {'version ' + ext[0] if ext else 'NOT INSTALLED (enable it in Database > Extensions)'}")
 
+    repository.ensure_dev_workspace(conn, DEV_OWNER_ID)   # development only: the fixed fake dev user's workspace
+
     if args.wipe:
         for d in repository.list_documents(conn, DEV_OWNER_ID):
             repository.delete_document(conn, DEV_OWNER_ID, d.id)
