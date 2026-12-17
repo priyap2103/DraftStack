@@ -25,13 +25,15 @@ def owner_for_corpus(name: str) -> UUID:
     come from authentication in a later phase, never from a name."""
     if name == SAMPLE_CORPUS:
         return DEV_OWNER_ID
+    # The text below is only an input to the hash. It keeps its old spelling on purpose: changing it would change every
+    # test corpus owner id and make already stored documents invisible. It is not the project name.
     return uuid5(NAMESPACE_URL, f"agencydesk-test-corpus:{name}")
 
 
 class Settings(BaseSettings):
     """Application settings loaded from the environment."""
 
-    app_name: str = "AgencyDesk"
+    app_name: str = "DraftStack"
     app_version: str = "0.1.0"
     app_env: str = "development"  # development | test | production
     log_level: str = "INFO"

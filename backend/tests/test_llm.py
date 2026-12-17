@@ -163,6 +163,8 @@ def test_claude_is_the_default_provider_with_its_own_default_model(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     s = Settings(_env_file=None)
     assert s.llm_provider == "anthropic" and s.llm_model_name is None
+    # The providers read the cached global settings, which on a real machine include backend\.env. Use clean ones here.
+    monkeypatch.setattr("app.ai.llm.get_settings", lambda: s)
     assert AnthropicProvider(api_key="k", client=StubClaude([])).model_name == "claude-haiku-5-5"
     assert GeminiProvider(api_key="k", client=StubClient()).model_name == "gemini-3.5-flash-lite"
 

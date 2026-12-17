@@ -32,7 +32,7 @@ EMBEDDER = HashEmbedder()
 @pytest.fixture
 def conn():
     c = connect(TEST_URL)
-    schema = f"agencydesk_test_{uuid.uuid4().hex[:10]}"
+    schema = f"draftstack_test_{uuid.uuid4().hex[:10]}"
     c.execute(sql.SQL("create schema {}").format(sql.Identifier(schema)))
     c.execute(sql.SQL("set search_path to {}, public, extensions").format(sql.Identifier(schema)))
     apply_migrations(c)

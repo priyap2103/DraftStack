@@ -1,4 +1,4 @@
-# AgencyDesk
+# DraftStack
 
 AI-powered proposal workspace for digital agencies. Upload past proposals and pricing documents, enter a client brief, and get a structured, source-grounded proposal draft that a human reviews and approves.
 
@@ -84,4 +84,23 @@ pip install -r backend\requirements.txt      # adds anthropic (Claude) and googl
 python scripts\check_db.py --wipe            # only if the sample documents are not stored yet
 python scripts\check_llm.py                  # one real Gemini call, then the guardrail checks
 pytest -q
+```
+
+## Phase 6: evaluate the whole pipeline
+From the project root with the venv active:
+```powershell
+python eval\run_eval.py            # deterministic layer: no network, no key, about 2 seconds
+python eval\run_eval.py --live     # also runs all briefs through the real model (needs the sample documents stored and a working key)
+python eval\run_eval.py --report   # only rebuild eval\results.md
+cd backend
+pytest -q
+```
+Results are saved in `eval\results\` and summarised in `eval\results.md`. The briefs are in `eval\briefs.json` (all fictional). `scripts\run_eval.py` is the separate retrieval-only evaluation from Phase 4.
+
+## Database (phase DB-1)
+Identity and tenancy tables (profiles, organizations, memberships, invitations). See `docs/DATABASE.md`.
+From the project root with the venv active:
+```powershell
+python scripts\check_db.py     # applies migrations 003 and 004 to the database in DATABASE_URL (additive), then the smoke test
+pytest -q                      # database tests run only if TEST_DATABASE_URL is set; otherwise they are skipped
 ```

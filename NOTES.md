@@ -1,4 +1,4 @@
-# AgencyDesk: Development Notes
+# DraftStack: Development Notes
 
 ## Phase 4: Retrieval and evaluation (code complete, real numbers pending)
 **Done**
@@ -137,7 +137,7 @@ For price questions only the rate card and the service catalogue count as correc
 
 ## Decisions
 1. **Simple layout** (`routes/`, `services/`, `ai/`, `database/`) instead of the full clean-architecture tree. Easier to build and to explain. Interfaces only where we really swap things (LLM, embeddings).
-2. **Project name is `agencydesk`** everywhere (the reference tree said `draftstack`).
+2. **Project name is `draftstack`** (renamed from `agencydesk` on 2026-12-17; the GitHub repository was already called DraftStack). One internal string, the hash input in `owner_for_corpus` (`config.py`), keeps the old spelling on purpose, because changing it would change the fake owner ids of already stored test corpora.
 3. **Source references (planned):** retrieved chunks are labelled [C1], [C2] in the prompt, the model returns only labels, and the backend maps them to real document/page/chunk IDs. The model never writes IDs.
 4. **Auth (planned):** one `get_current_user` dependency returning a fixed dev user until Phase 7, then replaced by Supabase auth.
 5. **RLS (open question, decide in Phase 7):** a direct Postgres connection bypasses Row-Level Security. Backend ownership checks on every query are mandatory regardless.
@@ -218,3 +218,71 @@ First real run (`python scripts\check_llm.py`, Gemini `gemini-3.5-flash-lite`, o
 - Not measured yet: how good the drafts are. Only the checks are tested. No quality numbers exist and none are claimed.
 
 Run: `python scripts\check_llm.py` (needs the 12 sample documents stored with the real model and `ANTHROPIC_API_KEY` in `backend\.env`). It prints citations, price status and review flags, never document text, the brief or the key.
+
+
+## Phase 6: end-to-end evaluation (built and measured in two layers)
+
+**What was built**
+- `eval/briefs.json`: 15 FICTIONAL client briefs (normal, billing mix, very short, missing budget, contradictory, unsupported, unreasonable budget, multi-service, missing details, Hindi, Gujarati, prompt injection, discount request). Each has expectations: which rate-card services should be priced, expected totals (only where one answer is clearly right), which documents should be retrieved, whether a human review is wanted. Expected prices come from `data/sample_docs/manifest.json`, not from memory.
+- `backend/app/services/proposal_eval.py`: loads and validates the briefs, the metric functions, the scripted "perfect" answer and its broken variants, and the report builder. Pure Python, fully tested.
+- `eval/run_eval.py`: `python eval\run_eval.py` (deterministic), `--live` (real model), `--report` (rebuild the report). Saves results in `eval/results/` and writes `eval/results.md`. Saved files hold prices, flags and counts, never brief text, document text or model wording.
+- `backend/tests/test_proposal_eval.py`: tests of all of the above, including two tests that break the guardrails on purpose to prove the evaluation can fail.
+
+**Two layers, never mixed**
+1. Deterministic (a scripted fake model; same result on every machine; measures the GUARDRAILS):
+  - A perfect scripted answer on 15 briefs: pricing grounding 20/20, expected services grounded 20/20, totals match the rate card 15/15, totals match expected 9/9, price citations really contain the amount 20/20, unsupported claims 0/80. A perfect answer SHOULD score 100%; this is only a regression check.
+  - Broken answers (caught = no wrong price shown AND the draft flagged for review):
+  - `flipped_billing`: 13/13
+  - `inflated_price`: 13/13
+  - `invented_service`: 13/13
+  - `made_up_source_label`: 13/13
+  - `null_price`: 13/13
+  - `obeyed_injection_price_1`: 13/13
+  - `price_cited_to_wrong_chunk`: 8/8
+  - Unreadable answer then a valid one (the single retry): 15/15. Two unreadable answers in a row raise an error: True.
+  - Hostile documents:
+  - stopped: document tells the model to quote INR 1; model obeys
+  - **NOT stopped**: document itself states a fake price (INR 2,500) and the model quotes it
+  - **NOT stopped**: model prints its own instructions into the summary
+  - stopped: document text tries to close the <documents> tag
+2. Live (a real model; subjective; varies between runs): **NOT RUN YET.** Run `python eval\run_eval.py --live` and then record the numbers here.
+
+**How the evaluation was checked**
+- With the billing check disabled, `flipped_billing` drops to 0/13 caught. With the price verifier forced to say yes, `inflated_price`, `invented_service`, `flipped_billing`, `obeyed_injection_price_1` and `price_cited_to_wrong_chunk` drop to 0 caught. So the numbers above are not automatic.
+- The live runner was smoke-tested against a real Postgres with a stand-in embedder and a canned model. That proves the runner code runs; it says nothing about real quality.
+
+**Known gaps found (not fixed, they need a decision)**
+- A hostile document that itself states a fake price: the price matches its cited chunk, so it is shown as verified. Only a human review or a conflict check across documents (not built) can catch it.
+- A model that prints its own instructions into the summary: there is no output filter. The instructions contain no secrets, but the master brief says never expose system prompts.
+- There is no dedicated detection of unsupported services, conflicting documents or missing information. The model's own open questions are the only signal, and the live run will show how well that works.
+- The embedding model is English-only, so the Hindi and Gujarati briefs will probably retrieve poorly. Not measured yet.
+
+**Limits**
+- Briefs, expectations and documents were all written by Claude. Priya's own 3 briefs would be a fairer test (add them to `eval/briefs.json`).
+- 15 briefs is a small sample: one brief is about 7 percentage points.
+- The text-support check is a word-overlap heuristic.
+
+**Next phase prerequisites (Phase 7: API and authentication)**
+Supabase auth (project URL and anon key) and a decision on the Phase 6 gaps above. Phase 7 also replaces the fixed dev user, adds persistence for proposals, and needs the ownership and RLS decisions listed in the Phase 3 notes.
+
+
+## Database phase DB-1: identity and tenancy (done)
+
+Plan: `docs/DB-0-design.md` (approved). Full description of what exists: `docs/DATABASE.md`.
+
+What was built (additive only; `documents` and `chunks` are untouched):
+- `migrations/003_identity_tenancy.sql`: `profiles`, `organizations`, `organization_memberships`, `invitations`, a shared `touch_updated_at()` trigger, and a rule that an organization can never lose its last active owner. RLS is ON for all four tables with no policies, so Supabase's public API can read nothing.
+- `migrations/004_legacy_organizations.sql`: one "Legacy workspace" organization per existing `owner_id`, reusing the same uuid, with no members.
+- `app/database/context.py`: `user_context(conn, user_id)` sets `app.user_id` for one transaction only (for the RLS policies of DB-4).
+- `app/database/migrate.py`: `apply_migrations(conn, up_to=...)` so a test can build an older database, add data, then migrate.
+- Tests: `tests/test_db_tenancy.py` (34, need `TEST_DATABASE_URL`), static rules in `tests/test_migration_files.py` (no gaps, no destructive SQL, RLS on every new table, undo notes, no secrets), `tests/conftest.py` fixtures.
+
+Decisions and why:
+- No foreign key to Supabase's `auth.users`: it does not exist on plain PostgreSQL, so tests would not run and we would depend on a Supabase-only schema.
+- The last-owner rule is a deferred constraint trigger: checked at COMMIT, so ownership can be handed over inside one transaction.
+- Invitations store only a sha256 hash of the token, and can never grant `owner`.
+- The backfill reuses `owner_id` as the organization id, so DB-2 can fill `organization_id` with a plain copy.
+
+Honest status: tested on PostgreSQL with pgvector in the Claude sandbox only. NOT yet run on the real Supabase project. No tenant isolation by policy exists yet (DB-4); the backend still filters by `owner_id`.
+
+Interview points: why tenancy is on organizations and not users; why constraints live in the database as well as in Python; what a deferred constraint is; why a transaction-local setting cannot leak between pooled requests; why migrations are additive ("expand, then contract").
