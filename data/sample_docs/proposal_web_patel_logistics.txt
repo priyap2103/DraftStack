@@ -1,0 +1,50 @@
+PROPOSAL: WEBSITE DEVELOPMENT FOR PATEL LOGISTICS (FICTIONAL)
+=============================================================
+
+FICTIONAL SAMPLE DATA: BrightPixel Digital and all clients, prices and terms in this file are invented for a portfolio project.
+
+Prepared by BrightPixel Digital. Valid for 30 days. Prices exclude 18% GST.
+
+Client goal
+-----------
+Launch a first professional website for a transport company with a quote-request form.
+
+Scope of work
+-------------
+- 8 pages: Home, About, 4 service pages, Fleet, Contact
+- Quote-request form emailing the sales team
+- WhatsApp click-to-chat button
+- Basic on-page SEO set-up
+- Training session for the client's staff
+
+Pricing
+-------
+Item | Qty | Unit price | Amount | Billing
+Business Website Development (up to 8 pages) | 1 | INR 85,000 | INR 85,000 | One-time
+Website Maintenance (monthly) | 1 | INR 5,000 | INR 5,000 | Monthly
+
+Total one-time fees: INR 85,000
+
+Total monthly fees: INR 5,000 per month
+
+One-time and monthly fees are separate and are not added together.
+
+Timeline
+--------
+Estimated delivery: 6 weeks from receiving the advance and all client content.
+
+Assumptions
+-----------
+- Client buys the domain and hosting; we guide the choice.
+- Logo and brand colours already exist.
+
+Exclusions
+----------
+- Domain and hosting costs
+- Live shipment tracking
+- Content writing
+- Paid ads
+
+Next steps
+----------
+Reply to approve this proposal, pay the advance, and we will schedule the kick-off call.

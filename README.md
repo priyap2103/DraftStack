@@ -35,3 +35,32 @@ frontend/        Streamlit app (later phase)
 data/sample_docs fictional agency documents (Phase 1)
 eval/            evaluation datasets and results (later phases)
 ```
+
+## Phase 1: regenerate the fictional documents
+Run from the project root (the folder containing `backend` and `scripts`), with the venv active:
+```powershell
+python scripts\generate_knowledge_base.py
+cd backend
+pytest -v
+```
+
+## Phase 2: see how documents are split
+From the project root with the venv active:
+```powershell
+python scripts\inspect_chunks.py
+python scripts\inspect_chunks.py pricing_and_terms.pdf   # also print that file's chunks
+cd backend
+pytest -v
+```
+
+## Phase 3: database and embeddings
+Needs a Supabase project with pgvector on, and `DATABASE_URL` in `backend\.env` (never commit it).
+From the project root with the venv active:
+```powershell
+pip install -r backend\requirements.txt
+python scripts\check_db.py --fake-embedder     # database check only, fast
+pip install -r backend\requirements-ml.txt     # large download (PyTorch)
+python scripts\check_db.py --wipe              # real model; --wipe replaces the fake vectors
+cd backend
+pytest -v                                      # database tests are skipped unless TEST_DATABASE_URL is set
+```
