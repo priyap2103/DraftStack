@@ -111,3 +111,7 @@ The running application will use a restricted database role, not the owner. In S
 2. Run `backend\sql\grant_app_role.sql`.
 3. Add `APP_DATABASE_URL=` to `backend\.env` (placeholder in `.env.example`).
 Details and limits: `docs\DATABASE.md`, section 5.
+
+## Database performance check (phase DB-5)
+`python scripts\db_benchmark.py` measures vector search on synthetic data in a throw-away schema. Set `TEST_DATABASE_URL` to a test database
+first (never your real Supabase project). Results and what they mean: `docs\DB_PERFORMANCE.md`. Security checklist: `docs\SECURITY_REVIEW.md`.

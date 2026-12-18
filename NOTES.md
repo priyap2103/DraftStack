@@ -347,3 +347,17 @@ Bugs the tests found (and why they are worth knowing for an interview):
 Honest status: tested on PostgreSQL 16 with pgvector in the Claude sandbox only. NOT run on Supabase: `create role` permissions, the pooler passing the per-transaction user id, the pooler user-name format. If an attacker can run arbitrary SQL as the application role they can claim any user id, so row-level security protects against application bugs and compromised requests, not a fully compromised backend. Nothing in the application uses `connect_app()` yet (the API phase will).
 
 Interview points: defence in depth (check in code AND in the database); fail-closed design; SECURITY DEFINER and why its search_path must be pinned; why tests must use a real login; transaction-local settings and connection pools; append-only audit logs; GDPR-style erasure without breaking audit.
+
+## Database phase DB-5: optimisation and verification (done)
+
+What was built (additive):
+- `migrations/009_fk_indexes.sql`: six indexes for foreign keys touched by routine deletes.
+- `scripts/db_benchmark.py`: builds a throw-away schema with SYNTHETIC fictional data and measures search speed and accuracy as the restricted role; results in `eval/results/db_benchmark_*.json`.
+- Tests: `test_db_indexes.py`, `test_db_security_audit.py` (reads the catalog), `test_db_upgrade.py` (old database to latest, and empty database).
+- Docs: `docs/DB_PERFORMANCE.md` (real numbers), `docs/SECURITY_REVIEW.md` (25-line checklist with evidence), `docs/DATABASE.md` finished.
+
+What the measurements showed (sandbox, synthetic data, NOT Supabase): the planner never uses the HNSW index for the tenant-filtered query; it reads the organization's own chunks and sorts exactly. Accuracy is therefore perfect (recall@4 = 1.0) and cost is about 1 ms per 1,000 chunks of the searched organization (1.5 ms for 500 chunks, 30 ms for 30,000, 110 ms for 100,000). So `hnsw.iterative_scan` was not needed and `search_chunks` was NOT changed. Revisit at about 200,000 chunks in one organization.
+
+Honest status: everything tested in the Claude sandbox only. Migrations 005 to 009 and the role scripts have not been run on Supabase.
+
+Interview points: reading a query plan (EXPLAIN ANALYZE) and trusting it over assumptions; why an approximate index plus a tenant filter can return too few rows, and why measuring showed it does not apply here; foreign-key indexes and cascades; synthetic data and benchmarks that say where they were measured; an automated security audit that reads the database catalog.

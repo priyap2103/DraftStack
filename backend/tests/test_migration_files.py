@@ -85,7 +85,7 @@ def test_every_new_table_locks_the_public_api_with_row_level_security():
 
 
 def test_db_migration_files_say_how_to_undo_them():
-    for name in ("003_identity_tenancy.sql", "004_legacy_organizations.sql", "005_documents_versions.sql", "006_clients_pricing_proposals.sql", "007_operations.sql", "008_security_rls.sql"):
+    for name in ("003_identity_tenancy.sql", "004_legacy_organizations.sql", "005_documents_versions.sql", "006_clients_pricing_proposals.sql", "007_operations.sql", "008_security_rls.sql", "009_fk_indexes.sql"):
         assert "HOW TO UNDO" in RAW[name]
 
 

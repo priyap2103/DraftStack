@@ -1,6 +1,6 @@
 # DraftStack database
 
-Status: **phases DB-1 to DB-4 of 5 are done** (identity and tenancy; documents and knowledge base; clients, pricing and proposals; security, audit and privacy). DB-5 (optimisation and final verification) is next. Later phases add their sections. Everything below says what was
+Status: **all five database phases are done** (DB-1 identity and tenancy; DB-2 documents and knowledge base; DB-3 clients, pricing and proposals; DB-4 security, audit and privacy; DB-5 optimisation and verification). Related documents: `docs\\DB-0-design.md` (the plan), `docs\\DB_PERFORMANCE.md` (measurements), `docs\\SECURITY_REVIEW.md` (checklist with evidence). Later phases add their sections. Everything below says what was
 actually tested and what was not. The full design (all tables, the deferred ones and the reasons) is in `docs/DB-0-design.md`,
 which was the approved plan; this file describes what exists.
 
@@ -181,6 +181,8 @@ trigger, and copies existing values into the new columns (one version per existi
 | Clients, briefs, services, price rules and overlap trigger, status transitions, history protection, consecutive versions, line and source rules (44 tests) | tested in the Claude sandbox |
 | Row-level security as a REAL login of a restricted role: isolation between organizations on every table, fail-closed, roles, history, invitations, organization creation, operations records (80 tests) | tested in the Claude sandbox |
 | Privacy deletion of a person and of an organization, audit survival, policy coverage, grants (11 tests) | tested in the Claude sandbox |
+| Vector search speed and accuracy under row-level security on synthetic data (30k and 100k chunks) | measured in the Claude sandbox; see DB_PERFORMANCE.md |
+| Foreign-key index audit, security audit from the catalog, upgrade from an old database (14 tests) | tested in the Claude sandbox |
 | Each new rule was checked by breaking it on purpose (removed trigger, FK, join) and seeing a test fail | done in the sandbox |
 | Same on **your Supabase project** | **not yet run**: run `python scripts\check_db.py` and `pytest -q` and report |
 | Restricted role, RLS policies, privacy deletion, vector retrieval under tenancy | not implemented yet (DB-4 and DB-5) |
@@ -189,7 +191,7 @@ trigger, and copies existing values into the new columns (one version per existi
 
 - No tenant isolation by policy yet (see section 5).
 - `owner_id` still exists next to `organization_id` (see section 4).
-- Retrieval speed under tenant filtering (HNSW with an organization filter) is not measured yet; that is DB-5.
+- Search cost grows with the size of the organization searched (about 1 ms per 1,000 chunks); the HNSW index is not used by the query. See `docs\\DB_PERFORMANCE.md`.
 - `pricing_items` is created but nothing fills it, and nothing writes proposals to these tables yet (the API phase will).
 - The role script, the grants, the pooler behaviour and `create role` permissions have not run on Supabase.
 - The "only a privacy-deletion function may delete history" rule relies on `current_user <> session_user`; it is proven here with SET ROLE and must be re-tested with the real function and the restricted role in DB-4.
