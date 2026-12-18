@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     # Database (Phase 3). SecretStr hides the value in print(), repr() and logs.
     # Read it only with .get_secret_value(), and only where we connect.
     database_url: SecretStr | None = None
+    # The restricted role the running application uses (see backend/sql/create_app_role.sql). DATABASE_URL stays the owner, for migrations.
+    app_database_url: SecretStr | None = None
 
     # Embeddings (Phase 3). The database column is vector(384), so this must match the model.
     embedding_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"

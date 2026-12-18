@@ -323,3 +323,27 @@ Decisions and why:
 Honest status: tested on PostgreSQL 16 with pgvector in the Claude sandbox only; migration 006 has NOT run on your Supabase project (PostgreSQL 17). `pricing_items` is never filled by anything yet. No application code writes proposals into these tables yet.
 
 Interview points: immutable history tables and why an audit trail needs them; enforcing business rules (status machine) in the database; why you cannot rely on a flag the client could set; `ON DELETE SET NULL (column)`; locking a parent row to serialise concurrent checks; why totals are computed in code from exact decimals and not stored.
+
+## Database phase DB-4: security, audit and privacy (done)
+
+What was built (additive; no table changes shape):
+- `migrations/007_operations.sql`: `generation_runs`, `usage_events`, `audit_logs` (append-only by trigger and by missing privileges).
+- `migrations/008_security_rls.sql`: helper functions, 64 row-level-security policies, `create_organization`, `accept_invitation`, `list_teammates`, `delete_organization`, `delete_user_data`, a guard so a client with real proposals cannot be deleted.
+- `backend/sql/create_app_role.sql` and `grant_app_role.sql`: the restricted role `draftstack_app` and exactly what it may do (you run these yourself; the password never goes in git or chat).
+- `app/database/roles.py` (renders the grant script for tests), `connect_app()` and the `APP_DATABASE_URL` setting.
+- Tests: `test_db_rls.py` (80) and `test_db_privacy.py` (11) log in as a REAL restricted role, plus static checks in `test_migration_files.py`.
+
+Decisions and why:
+- Tests use a real login as a throw-away role, not `SET ROLE`, because the history and audit protections look at `current_user` and `session_user`.
+- The owner bypasses row-level security on purpose (migrations need it), so the running application must connect as `draftstack_app`.
+- Functions with extra rights pin their `search_path` with `pg_temp` last, so a temporary look-alike table cannot replace a real one.
+- No `FORCE ROW LEVEL SECURITY`: it would break migrations and the scripts.
+
+Bugs the tests found (and why they are worth knowing for an interview):
+- The last-owner check ran under the caller's own policies: after deleting their own owner row the caller could no longer see the organization, so the check wrongly concluded it was being deleted. Fixed by running that trigger as the owner.
+- Deleting a client cascades with the owner's rights, which would have bypassed the draft-only protection. A separate guard now runs first, in the caller's context.
+- `ON DELETE SET NULL` is an UPDATE (found in DB-3) and had to be allowed on the history tables for exactly the link columns.
+
+Honest status: tested on PostgreSQL 16 with pgvector in the Claude sandbox only. NOT run on Supabase: `create role` permissions, the pooler passing the per-transaction user id, the pooler user-name format. If an attacker can run arbitrary SQL as the application role they can claim any user id, so row-level security protects against application bugs and compromised requests, not a fully compromised backend. Nothing in the application uses `connect_app()` yet (the API phase will).
+
+Interview points: defence in depth (check in code AND in the database); fail-closed design; SECURITY DEFINER and why its search_path must be pinned; why tests must use a real login; transaction-local settings and connection pools; append-only audit logs; GDPR-style erasure without breaking audit.

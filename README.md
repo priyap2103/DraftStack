@@ -104,3 +104,10 @@ From the project root with the venv active:
 python scripts\check_db.py     # applies migrations 003 and 004 to the database in DATABASE_URL (additive), then the smoke test
 pytest -q                      # database tests run only if TEST_DATABASE_URL is set; otherwise they are skipped
 ```
+
+## Security setup for the database (phase DB-4, do this once, yourself)
+The running application will use a restricted database role, not the owner. In Supabase's SQL Editor:
+1. Edit a COPY of `backend\sql\create_app_role.sql` (replace the password placeholder; never commit the edited copy) and run it.
+2. Run `backend\sql\grant_app_role.sql`.
+3. Add `APP_DATABASE_URL=` to `backend\.env` (placeholder in `.env.example`).
+Details and limits: `docs\DATABASE.md`, section 5.

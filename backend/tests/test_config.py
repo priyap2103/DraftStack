@@ -31,3 +31,22 @@ def test_each_named_corpus_gets_its_own_stable_owner():
     assert owner_for_corpus(SAMPLE_CORPUS) == DEV_OWNER_ID
     assert owner_for_corpus("real-world") == owner_for_corpus("real-world")
     assert owner_for_corpus("real-world") not in (DEV_OWNER_ID, owner_for_corpus("other"))
+
+
+def test_connect_app_refuses_without_its_own_setting(monkeypatch):
+    import pytest
+    from app.config import Settings, get_settings
+    from app.database import connection
+    monkeypatch.setattr(connection, "get_settings", lambda: Settings(_env_file=None, app_database_url=None))
+    with pytest.raises(connection.DatabaseConfigError, match="APP_DATABASE_URL"):
+        connection.connect_app()
+
+
+def test_the_grant_script_only_accepts_a_safe_role_name():
+    import pytest
+    from app.database.roles import grant_script
+    assert "draftstack_app" in grant_script()
+    assert "my_test_role" in grant_script("my_test_role") and "draftstack_app" not in grant_script("my_test_role")
+    for bad in ("x; drop table clients", "Role", "1abc", "a b", ""):
+        with pytest.raises(ValueError):
+            grant_script(bad)

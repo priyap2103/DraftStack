@@ -89,9 +89,9 @@ def test_006_on_a_populated_database_changes_nothing_that_exists(emptyconn):
     repository.ensure_dev_workspace(c, org)
     add_document(c, org, SAMPLES / "service_catalogue.docx", HashEmbedder())
     before = [c.execute(f"select count(*) from {t}").fetchone()[0] for t in ("documents", "document_versions", "chunks", "organizations")]
-    assert apply_migrations(c) == ["006_clients_pricing_proposals.sql"]
+    assert apply_migrations(c, up_to="006") == ["006_clients_pricing_proposals.sql"]
     assert [c.execute(f"select count(*) from {t}").fetchone()[0] for t in ("documents", "document_versions", "chunks", "organizations")] == before
-    assert apply_migrations(c) == []
+    assert apply_migrations(c, up_to="006") == []
 
 
 # ---- clients and briefs -----------------------------------------------------------------------------

@@ -32,3 +32,12 @@ def connect(database_url: str | None = None) -> psycopg.Connection:
     # Supabase puts pgvector in the "extensions" schema. Make sure we can always find it.
     conn.execute("set search_path to public, extensions")
     return conn
+
+
+def connect_app() -> psycopg.Connection:
+    """Open a connection as the RESTRICTED application role (APP_DATABASE_URL). The running application must use this, never the owner
+    connection from connect(): the owner skips row-level security."""
+    secret = get_settings().app_database_url
+    if secret is None:
+        raise DatabaseConfigError("APP_DATABASE_URL is not set. Create the app role first (backend\\sql\\create_app_role.sql) and add it to backend\\.env.")
+    return connect(secret.get_secret_value())

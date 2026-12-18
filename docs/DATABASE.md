@@ -1,6 +1,6 @@
 # DraftStack database
 
-Status: **phases DB-1, DB-2 and DB-3 of 5 are done** (identity and tenancy; documents and knowledge base; clients, pricing and proposals). Later phases add their sections. Everything below says what was
+Status: **phases DB-1 to DB-4 of 5 are done** (identity and tenancy; documents and knowledge base; clients, pricing and proposals; security, audit and privacy). DB-5 (optimisation and final verification) is next. Later phases add their sections. Everything below says what was
 actually tested and what was not. The full design (all tables, the deferred ones and the reasons) is in `docs/DB-0-design.md`,
 which was the approved plan; this file describes what exists.
 
@@ -42,7 +42,7 @@ erDiagram
 ```
 `documents.owner_id` and `chunks.owner_id` still exist and are held equal to `organization_id` by a temporary check (see section 4).
 
-## 3. Data dictionary (DB-1, DB-2 and DB-3 tables)
+## 3. Data dictionary (DB-1 to DB-4 tables)
 
 | Table | Columns (key points) | Rules enforced by the database |
 |---|---|---|
@@ -66,6 +66,10 @@ erDiagram
 | `proposal_line_items` | `position`, `description`, `quantity`, `unit_price` (NULL = "To be confirmed"), `billing_type`, `tax_rate`, `source_label`, `verified`, `review_reason` | history. A line marked verified must have a price and a source label (the same rule as the Python guardrails). **Totals are not stored**: Python computes them. |
 | `proposal_sources` | `label` (C1...), `document_id`, `document_version_id`, `document_name`, `page_number`, `chunk_id`, `content_sha256` | history. Holds no document text, only a hash. If the source document is deleted the row keeps its name, page and hash and only the two links are cleared. |
 | `proposal_approvals` | `approved_by`, `decision`, `comment` | history. One decision per person per version. Deleting a person keeps the decision and clears who. |
+
+| `generation_runs` | `user_id`, `proposal_id`, `llm_provider`, `llm_model`, `prompt_version`, `knowledge_base_version`, `status`, `validation_status`, `duration_ms`, token counts, `retrieval` (chunk ids and distances), `error_class` | one row per model call. **Never** a prompt, brief or answer. Kept without identity when the person is deleted. |
+| `usage_events` | `user_id`, `kind`, model, token counts, `estimated_cost_usd`, `latency_ms`, `status`, `request_id` | cost and rate-limit counting. Nothing writes to it yet. |
+| `audit_logs` | `organization_id`, `actor_user_id` (plain uuids, **no foreign keys**), `action` (fixed list), `entity_type`, `entity_id` | append-only (a trigger refuses update and delete, and the app role has no such privilege). No content columns at all. |
 
 Shared: `touch_updated_at()` keeps `updated_at` correct on `profiles` and `organizations`.
 
@@ -94,16 +98,67 @@ Shared: `touch_updated_at()` keeps `updated_at` correct on `profiles` and `organ
   last-owner rule is checked at COMMIT. Deleting an organization is not blocked by the rule; deleting a person who is the last
   owner of an organization is.
 
-## 5. Row-level security (current state)
+## 5. Row-level security and the application role (DB-4)
 
-All seven new tables have RLS **enabled with no policies**, like `documents` and `chunks`: Supabase's public API (anon and
-authenticated roles) can read and write nothing. The backend still connects as the table owner, which bypasses RLS, so **no
-tenant isolation is enforced by policies yet**. Real policies, the restricted `draftstack_app` role and the tests that run as
-that role arrive in phase DB-4. Until then, isolation rests on the backend filtering every query, as before.
+**What exists.** Every table has row-level security on and policies (`select * from pg_policies`; 64 policies, one test checks that no
+protected table is without one). The policies call four small functions: `app_user_id()` (the verified user of this transaction, or
+NULL), `app_my_orgs()` (the organizations where that user is an active member of an active organization), `app_has_role(org, min_role)`
+(member < manager < admin < owner), and two SECURITY DEFINER lookups that stop the policies on `organization_memberships` from looping.
 
-`backend/app/database/context.py` is the first piece: `user_context(conn, user_id)` opens a transaction and sets
-`app.user_id` with `set_config(..., true)` (transaction-local). It refuses non-UUID values and refuses to run inside an already
-open transaction, so an identity can never outlive its request or be injected as text. `current_user_id(conn)` reads it back.
+**Two connections, two jobs.**
+| | Owner connection (`DATABASE_URL`) | Application connection (`APP_DATABASE_URL`, role `draftstack_app`) |
+|---|---|---|
+| Used for | migrations, `check_db.py`, maintenance, tests | everything the running application does |
+| Row-level security | **bypassed** (the owner always is) | **enforced**; the role has no BYPASSRLS and owns nothing |
+| Can create or drop tables | yes | no |
+
+The running application must never use the owner connection. `connect_app()` (in `connection.py`) opens the restricted one and refuses
+if `APP_DATABASE_URL` is unset. For each request: `with user_context(conn, verified_user_id): ...` sets `app.user_id` for that one
+transaction, then every query is filtered by the policies. **No user id, an invalid one, or a person without an active membership gives
+zero rows, never an error and never everything** (tested for every table).
+
+**Who may do what** (enforced by the policies and by column privileges):
+| Data | Read | Add / change | Delete |
+|---|---|---|---|
+| documents, versions, chunks, ingestion jobs, clients, briefs | any active member | any active member | admin or owner |
+| services, prices | any active member | manager or above | admin or owner |
+| proposals | any active member | any active member (status rules in section 4) | the creator or a manager, drafts only |
+| proposal versions, lines, sources | any active member | add only | never (only together with the proposal, or by the privacy functions) |
+| approvals | any active member | manager or above, in their own name only | never |
+| usage and run records | admin or owner see all, a member sees their own | a person adds rows about themselves only | never |
+| audit log | admin or owner | a person adds rows naming themselves as actor | never |
+| memberships | a person sees their own row; admin or owner see all | admin or owner; **only an owner may grant or remove `owner`**; anyone may leave (the last owner cannot) | as left |
+| invitations | admin or owner only | admin or owner, in their own name; never for `owner` | admin or owner |
+| organizations | members see their own | admin or owner may change only `name` and `settings` | only `delete_organization()` (an owner) |
+| profiles | a person sees only their own | a person edits only their own `display_name` (not e-mail, not status) | only `delete_user_data()` |
+
+Functions that do what a policy cannot (each is SECURITY DEFINER with a pinned search path and checks the caller):
+`create_organization(name, slug)` (makes the caller the first owner; at most 5 owned organizations), `accept_invitation(token)` (every failure
+gives the same message), `list_teammates(org)` (names and roles, **no e-mail addresses**), `delete_organization(org)` (owners only),
+`delete_user_data()` (deletes the caller). Triggers that write to other tables (`bump_knowledge_base_version`, `prepare_proposal_version`,
+`guard_pricing_overlap`, `enforce_last_owner`) also run with the owner's rights, because the caller's own policies would otherwise hide
+what they must see.
+
+**Setting up the role (you run this yourself; the password never goes in chat or git).**
+1. Open `backend\sql\create_app_role.sql`, replace the placeholder with a long random password **in your own copy**, run it once as the
+   database owner (Supabase: SQL Editor). Do not commit the edited file.
+2. Run `backend\sql\grant_app_role.sql` in the same place. Run it again after any later migration that adds a table.
+3. Put the connection string in `backend\.env` as `APP_DATABASE_URL=` (same host as `DATABASE_URL`; on Supabase's pooler the user is
+   `draftstack_app.<project-ref>`).
+The grants give the role no UPDATE or DELETE at all on history and audit tables, UPDATE only on `profiles.display_name` and on
+`organizations.name, settings`, and nothing on `schema_migrations`.
+
+**What this does NOT protect against (honest limits).**
+- If an attacker can run arbitrary SQL **as the application role**, they can set `app.user_id` to anyone's id. Row-level security defends
+  against bugs in the application's queries and against a compromised web request, not against a fully compromised backend. The
+  protection that remains is the role's small privilege set (no deletes of history, no DDL) and the audit log.
+- The owner connection bypasses everything. Keep `DATABASE_URL` out of the running application and never expose it.
+- Supabase's own API (PostgREST) is not used by this project, and its public roles hold no privilege on these tables; if you later enable
+  it for other purposes, policies for its `authenticated` role would be needed. The service-role key bypasses row-level security by
+  design and must never reach the frontend.
+- **Not yet verified on Supabase:** that `create role` works with your permissions, that the pooler passes the transaction-local setting
+  correctly (it should in transaction mode, because `set_config(..., true)` lives inside the transaction), and that the pooler user name
+  format accepts the new role. These are confirmed only when you run them and tell me the result.
 
 ## 6. Migration instructions (Windows PowerShell)
 
@@ -124,6 +179,8 @@ trigger, and copies existing values into the new columns (one version per existi
 | Migration 005 on a database already holding documents and chunks: counts unchanged, one version per document, chunks linked, counter correct, second run does nothing | tested in the Claude sandbox |
 | Versions, current-version rule, cross-organization rejections, counter, ingestion-job rules, repository (35 tests) | tested in the Claude sandbox |
 | Clients, briefs, services, price rules and overlap trigger, status transitions, history protection, consecutive versions, line and source rules (44 tests) | tested in the Claude sandbox |
+| Row-level security as a REAL login of a restricted role: isolation between organizations on every table, fail-closed, roles, history, invitations, organization creation, operations records (80 tests) | tested in the Claude sandbox |
+| Privacy deletion of a person and of an organization, audit survival, policy coverage, grants (11 tests) | tested in the Claude sandbox |
 | Each new rule was checked by breaking it on purpose (removed trigger, FK, join) and seeing a test fail | done in the sandbox |
 | Same on **your Supabase project** | **not yet run**: run `python scripts\check_db.py` and `pytest -q` and report |
 | Restricted role, RLS policies, privacy deletion, vector retrieval under tenancy | not implemented yet (DB-4 and DB-5) |
@@ -134,6 +191,25 @@ trigger, and copies existing values into the new columns (one version per existi
 - `owner_id` still exists next to `organization_id` (see section 4).
 - Retrieval speed under tenant filtering (HNSW with an organization filter) is not measured yet; that is DB-5.
 - `pricing_items` is created but nothing fills it, and nothing writes proposals to these tables yet (the API phase will).
+- The role script, the grants, the pooler behaviour and `create role` permissions have not run on Supabase.
 - The "only a privacy-deletion function may delete history" rule relies on `current_user <> session_user`; it is proven here with SET ROLE and must be re-tested with the real function and the restricted role in DB-4.
 - `ingestion_jobs`, `chunks.token_count` and `chunks.service_type` are created but unused.
 - A Supabase trigger that creates a profile when someone signs up is not part of this phase; the backend will create the profile on first verified login.
+
+## 9. Privacy deletion (DB-4)
+
+| Data | `delete_user_data()` (the caller) | `delete_organization(org)` (an owner) |
+|---|---|---|
+| Profile | deleted (memberships cascade) | not touched |
+| Organizations | one the person alone owns **and is the only member of** is deleted with them; one with other members blocks the call until ownership is handed over | deleted |
+| Documents, versions, chunks, clients, briefs, services, prices | stay; `created_by` becomes empty | deleted (embeddings go with their chunks) |
+| Proposals, versions, lines, sources, approvals | stay; `created_by` / `approved_by` become empty | deleted, **including approved ones** |
+| generation_runs, usage_events | stay without identity | deleted |
+| audit_logs | stay; `actor_user_id` is cleared | stay (no foreign keys), plus one `organization_deleted` row |
+| invitations | those addressed to the person's e-mail are deleted (in any organization) | deleted |
+
+Each function is one transaction, so a refusal part-way leaves nothing half-deleted (tested). Neither takes a person as an argument: the
+caller is the verified user. Tests prove that deleting organization A or a person never changes a row of organization B (apart from an
+invitation addressed to that very person). One `user_data_deleted` audit row remains with the deleted person's id and nothing else; the
+id no longer points to any profile. Things not covered because they do not exist yet: files in storage and the response cache. A
+retention job for old audit rows is a later task.
