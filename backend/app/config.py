@@ -67,6 +67,20 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 60.0
     brief_max_chars: int = 4000
 
+    # Login (Phase 7). The API checks the Supabase access token the browser sends. It never trusts a user id from anywhere else.
+    # SUPABASE_URL (like https://abcd.supabase.co) is enough for projects with the newer asymmetric signing keys (the public keys
+    # are downloaded from the project). SUPABASE_JWT_SECRET is needed ONLY for an older project that still signs with a shared secret.
+    supabase_url: str | None = None
+    supabase_jwt_secret: SecretStr | None = None
+    supabase_jwt_audience: str = "authenticated"
+
+    # API limits (Phase 7). Upload size is checked while the file streams in, so a huge file is refused early.
+    max_upload_bytes: int = 10 * 1024 * 1024
+    max_json_body_bytes: int = 64 * 1024
+    rate_limit_generate_per_minute: int = 5     # each generation costs money, so this one is strict
+    rate_limit_upload_per_minute: int = 10      # each upload costs CPU for embedding
+    rate_limit_default_per_minute: int = 120
+
     # Reads variables from a .env file if present. Unknown variables are ignored,
     # so later phases can add keys to .env without breaking this phase.
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")

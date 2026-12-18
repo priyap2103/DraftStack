@@ -115,3 +115,17 @@ Details and limits: `docs\DATABASE.md`, section 5.
 ## Database performance check (phase DB-5)
 `python scripts\db_benchmark.py` measures vector search on synthetic data in a throw-away schema. Set `TEST_DATABASE_URL` to a test database
 first (never your real Supabase project). Results and what they mean: `docs\DB_PERFORMANCE.md`. Security checklist: `docs\SECURITY_REVIEW.md`.
+
+## API (phase 7)
+Endpoints, login rules and limits: `docs\API.md`. To run it you need, in `backend\.env`: `DATABASE_URL` (migrations), `APP_DATABASE_URL` (the restricted role, see the DB-4 section),
+`SUPABASE_URL` (and `SUPABASE_JWT_SECRET` only if your project still uses the old shared secret), and your LLM key.
+```powershell
+# from the project root, venv active
+pip install -r backend\requirements.txt
+cd backend
+uvicorn app.main:app --reload       # then open http://127.0.0.1:8000/docs (development only)
+```
+```powershell
+# from the project root
+pytest -q                           # database tests run only if TEST_DATABASE_URL is set
+```

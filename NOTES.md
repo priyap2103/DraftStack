@@ -361,3 +361,24 @@ What the measurements showed (sandbox, synthetic data, NOT Supabase): the planne
 Honest status: everything tested in the Claude sandbox only. Migrations 005 to 009 and the role scripts have not been run on Supabase.
 
 Interview points: reading a query plan (EXPLAIN ANALYZE) and trusting it over assumptions; why an approximate index plus a tenant filter can return too few rows, and why measuring showed it does not apply here; foreign-key indexes and cascades; synthetic data and benchmarks that say where they were measured; an automated security audit that reads the database catalog.
+
+## Phase 7: the API (login, tenant checks, uploads, generation)
+What exists: FastAPI routes under /v1 (me, organizations, documents, clients, proposals, status). Details and limits: docs/API.md.
+New code: app/auth.py (token check), app/api/ (deps, errors, rate limiter, schemas), app/routes/ (me, documents, clients, proposals),
+app/services/uploads.py (safe upload), app/database/proposals_repo.py (clients, proposals, runs, usage, audit). main.py now builds the app in create_app().
+
+How it works: the browser sends the Supabase token; auth.py checks signature, expiry, audience, issuer and takes the user id from the token field "sub". Each request opens
+a connection as the RESTRICTED database role and runs inside user_context, so row-level security sees that user. check_access gives a clean 404/403 first;
+the database filters again as the second wall. Generation is three steps (look up, model call with NO transaction open, save everything in one transaction).
+
+Decisions: no development bypass for login (tests override the verifier); body schemas forbid unknown fields so a user id in a body is a 422; rate limit per
+verified user in memory; the planned cache was dropped (see docs/API.md section 6); psycopg and SQL files kept (no SQLAlchemy), as agreed earlier.
+
+Checks (Claude sandbox, PostgreSQL 16, fake login, fake embedder, scripted fake model; NOT your Supabase): 754 tests pass with a database, 473 pass and 281 skip without one.
+New test files: test_auth.py (25), test_api_basics.py (54, no database), test_api_db.py (29, real restricted role).
+Mutation checks (broke the code on purpose, a test failed each time): audience check removed, generate limit weakened, upload size check off, manager rule for sending removed,
+500 leaking the cause, membership check removed, unknown body fields allowed, owner connection used by the API, shared secret accepted without being configured.
+One honest note: removing the manager rule for APPROVING did not fail a test, because the database policy independently refuses a non-manager approval (that is the second wall working). Sending has no such policy, so the API rule is the only guard there and has its own test.
+
+Not verified: a real Supabase token, the JWKS URL path, the pooler with APP_DATABASE_URL, the API running against your project.
+Interview points: why the user id comes only from a verified token; algorithm allow-list and the algorithm-confusion attack; two independent walls (code check plus row-level security); why the model call runs outside a transaction; rate limiting and its per-process limit; treating uploads as untrusted (name, size, magic bytes, zip bomb); errors that never leak internals.
