@@ -105,11 +105,11 @@ python scripts\check_db.py     # applies migrations 003 and 004 to the database 
 pytest -q                      # database tests run only if TEST_DATABASE_URL is set; otherwise they are skipped
 ```
 
-## Security setup for the database (phase DB-4, do this once, yourself)
-The running application will use a restricted database role, not the owner. In Supabase's SQL Editor:
-1. Edit a COPY of `backend\sql\create_app_role.sql` (replace the password placeholder; never commit the edited copy) and run it.
-2. Run `backend\sql\grant_app_role.sql`.
-3. Add `APP_DATABASE_URL=` to `backend\.env` (placeholder in `.env.example`).
+## Security setup for the database (phase DB-4, do this once)
+The running application uses a restricted database role, not the owner. From the project root, venv active:
+1. Put `APP_DATABASE_URL=postgresql://draftstack_app.YOURPROJECTREF:A_LONG_PASSWORD@HOST:5432/postgres` in `backend\.env` (same host as `DATABASE_URL`; letters and digits only in the password; never paste it in chat or commit it).
+2. `python scripts\setup_app_role.py` creates the role if missing, sets the password from that line, applies `backend\sql\grant_app_role.sql` and tests a real login. It prints no secrets and is safe to repeat.
+(The SQL Editor route, with a copy of `create_app_role.sql`, still works but copying the password by hand is error-prone.)
 Details and limits: `docs\DATABASE.md`, section 5.
 
 ## Database performance check (phase DB-5)

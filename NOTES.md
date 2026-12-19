@@ -382,3 +382,12 @@ One honest note: removing the manager rule for APPROVING did not fail a test, be
 
 Not verified: a real Supabase token, the JWKS URL path, the pooler with APP_DATABASE_URL, the API running against your project.
 Interview points: why the user id comes only from a verified token; algorithm allow-list and the algorithm-confusion attack; two independent walls (code check plus row-level security); why the model call runs outside a transaction; rate limiting and its per-process limit; treating uploads as untrusted (name, size, magic bytes, zip bomb); errors that never leak internals.
+
+## Phase 7: first real run (2026-12-19, your Supabase project)
+Result: the API works end to end with a real Supabase token and the restricted role. Details in docs/API.md section 7. Checks I could only do on the real project:
+token ES256 accepted (key from /auth/v1/.well-known/jwks.json), profile and organization created through row-level security via the pooler, 12 documents / 36 chunks
+uploaded, a proposal generated with Gemini and moved draft -> review -> approved, illegal move and missing/expired token refused, rate limit hit (429).
+New: scripts/setup_app_role.py (role, password from APP_DATABASE_URL, grants, login test; PASS on your project).
+Bugs found by the real run: my script wrote `SUPABASE_URL=https://.supabase.co` (empty ref) and said it had succeeded; ALTER ROLE on Supabase refuses statements that mention SUPERUSER/BYPASSRLS
+because the owner is not a true superuser (my sandbox user was, so tests could not show it). Lesson: a sandbox that is more privileged than production hides permission bugs.
+Still not verified: PostgREST exposure (SECURITY_REVIEW row 24), backups/restore (row 25), a second user trying to reach the first user's organization on the real project, prices inside the generated proposal checked by hand.

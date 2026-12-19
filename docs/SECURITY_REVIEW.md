@@ -28,7 +28,7 @@ claim without evidence is marked **not verified**. Everything was tested on Post
 | 20 | Migrations are additive and say how to undo them | done | `test_no_migration_destroys_data`, `test_db_migration_files_say_how_to_undo_them` |
 | 21 | Upgrade from an old database keeps all data | done | `test_db_upgrade.py`, `test_005_...`, `test_006_...` |
 | 22 | Indexed foreign keys | done | `test_db_indexes.py` |
-| 23 | Role creation, grants and pooler behaviour on **Supabase** | **not verified** | you run `backend\sql\*.sql` and report |
+| 23 | Role creation, grants and pooler behaviour on **Supabase** | verified on 2026-12-19 (your project) | `python scripts\setup_app_role.py` printed PASS: role exists, no superuser, no BYPASSRLS, can read `documents`, cannot delete `audit_logs`, login through the session pooler (port 5432, user `draftstack_app.PROJECTREF`) works, and it sees 0 rows with no user named. Then the real API created a profile, an organization and a proposal through that role, so the transaction-local user id does reach row-level security through the pooler |
 | 24 | Supabase public API (PostgREST) cannot reach these tables | **not verified** | the tables have row-level security and the public roles hold no privilege and no policy, so access should be empty; confirm in the Supabase dashboard (Table Editor / API settings) |
 | 25 | Backups and restore | **not verified** | rely on Supabase's own backups; a restore has never been tried |
 

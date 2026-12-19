@@ -1,8 +1,8 @@
 # DraftStack API (phase 7)
 
 A small FastAPI service. Everything except `/health` needs a login token. This page says what exists, how a request is checked, and
-what is NOT verified yet. Tested in the Claude sandbox (PostgreSQL 16, fake login, fake embedder, scripted fake model); not yet run
-against your Supabase project or with a real Supabase token.
+what is NOT verified yet. Tested in the Claude sandbox (PostgreSQL 16, fake login, fake embedder, scripted fake model) AND run once by hand against the real
+Supabase project on 2026-12-19 (section 7).
 
 ## 1. What a request goes through
 
@@ -58,7 +58,7 @@ Prices come from the guardrails exactly as in phase 5: an unverified price is st
 * There is NO development bypass. Tests replace the verifier with `app.dependency_overrides`; nothing in the shipped code can skip the check.
 
 How to find which kind your project uses: Supabase dashboard > Project Settings > JWT Keys. If it lists signing keys (ECC P-256 / RSA), use
-`SUPABASE_URL` only. If it shows only a "legacy JWT secret", also set `SUPABASE_JWT_SECRET`. (Not verified from here: I could not open the Supabase docs page during this phase, so the JWKS path above comes from third-party notes plus the PyJWT docs. Check it once with a real token.)
+`SUPABASE_URL` only. If it shows only a "legacy JWT secret", also set `SUPABASE_JWT_SECRET`. (Verified on 2026-12-19: this project signs with ES256 and publishes its key at that address; a real token was accepted.)
 
 ## 5. Limits and safety
 
@@ -77,9 +77,7 @@ The interactive `/docs` page is on only when `APP_ENV=development`.
 
 ## 6. Honest limits (not done, or not verifiable here)
 
-* **Not run against Supabase.** Nothing in this phase has touched your real project. Run the checks in the README and paste the results.
-* **No real Supabase token was checked.** The tests sign tokens with throw-away keys. The first real login may reveal a difference (for example the issuer string); the error would be a plain 401.
-* **The running API needs `APP_DATABASE_URL`.** Without the restricted role the API answers 503. It deliberately does not fall back to the owner connection.
+* **The running API needs `APP_DATABASE_URL`.** Without the restricted role the API answers 503. It deliberately does not fall back to the owner connection. Set it up with `python scripts\setup_app_role.py`.
 * **Rate limit counters are per process.** With several server copies the real limit is the limit times the copies. Phase 9.
 * **No limit on requests with no token.** An attacker can still make the server verify garbage tokens. A reverse proxy or the host's limiter should cover that; Phase 9/10.
 * **Chunked bodies without Content-Length** skip the early size check for JSON (uploads are still capped while streaming).
@@ -89,3 +87,15 @@ The interactive `/docs` page is on only when `APP_ENV=development`.
 * **Token counts and cost** are not recorded (the model interface returns only text). `usage_events` keeps timings and status. Cost tracking is Phase 9.
 * **Caching:** none. I planned a cache but dropped it: the only slow, pure step is embedding the question, and a cache of organization data would need invalidation by knowledge-base version and must never be shared between organizations. Not worth the risk before measuring a real need.
 * **Invitations, member management, services and prices, proposal editing and versions 2+** have no endpoints yet (the tables exist).
+
+## 7. What was run by hand on the real project (2026-12-19)
+Against Supabase (session pooler), as the restricted role, with a real Supabase access token (ES256):
+`GET /v1/me` (profile created), create organization, upload of the 12 fictional sample documents (36 chunks), create client, generate a proposal
+(Gemini; stored as draft, needs_review False), draft -> review -> approved, an illegal move (approved -> draft) refused with the rule in plain words,
+a request with no token refused (401), an expired token refused with a clear message, uploads beyond 10 per minute refused (429),
+unsupported file types refused (422).
+Not checked by hand: the prices inside the generated proposal against the documents (the owner reads them), a second user trying to read the first user's
+organization, the 413 and zip-bomb paths (tested only in the sandbox), and anything with more than one server copy.
+Problems met on the way (all fixed): a `SUPABASE_URL` line written without the project ref; on Supabase ALTER ROLE may not mention SUPERUSER or
+BYPASSRLS (the owner is not a true superuser), so `setup_app_role.py` sets only the password; a role password typed by hand in the SQL Editor
+did not match `.env`, which is why the script now reads the password from `APP_DATABASE_URL` instead of the clipboard.
