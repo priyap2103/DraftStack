@@ -391,3 +391,11 @@ New: scripts/setup_app_role.py (role, password from APP_DATABASE_URL, grants, lo
 Bugs found by the real run: my script wrote `SUPABASE_URL=https://.supabase.co` (empty ref) and said it had succeeded; ALTER ROLE on Supabase refuses statements that mention SUPERUSER/BYPASSRLS
 because the owner is not a true superuser (my sandbox user was, so tests could not show it). Lesson: a sandbox that is more privileged than production hides permission bugs.
 Still not verified: PostgREST exposure (SECURITY_REVIEW row 24), backups/restore (row 25), a second user trying to reach the first user's organization on the real project, prices inside the generated proposal checked by hand.
+
+
+## Phase 7b: Set A, finishing the core API (2026-12-19)
+Added: edit a proposal into a new version (PUT), list/read versions, regenerate with feedback, DOCX export, delete draft proposal, delete client. Migration 010 (audit action names). Details in docs/API.md section 8; plain-language guide in docs/UNDERSTANDING.md.
+Design choices: edits never trust the client for totals, sources or needs_review; optimistic concurrency through base_version_no; a price verified against the stored passage only if the passage still hashes to what was saved; manual confirmation is a separate status so it can never look like a verified price; unconfirmed prices never print as numbers in the Word file.
+Tests (sandbox, real PostgreSQL 16, restricted role): 776 passed in total (21 new in test_api_set_a.py, 1 new migration test). Break-it-on-purpose: stale-version check disabled -> test_a_stale_edit_is_409 failed; hand-confirmation made automatic -> the export test and another failed; both restored.
+Not verified: anything on your real Supabase project (migration 010, the new endpoints, the real Word file opened in Word), regenerate with the real Gemini model.
+Interview points: optimistic concurrency, immutable versions, server-side recomputation instead of trusting the client, why manual confirmation is a separate status, why a migration is needed for a CHECK constraint.

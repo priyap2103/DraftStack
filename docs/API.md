@@ -33,6 +33,13 @@ Two independent walls (6 and 7) is on purpose. Test `test_the_database_itself_re
 | GET `/v1/organizations/{org}/proposals` | list proposals | member |
 | GET `/v1/organizations/{org}/proposals/{id}` | one proposal with its current version | member |
 | POST `/v1/organizations/{org}/proposals/{id}/status` | move it: review, approved, rejected, sent, accepted, archived, draft | member; approved, rejected, sent, accepted need manager |
+| PUT `/v1/organizations/{org}/proposals/{id}` | save edits as the NEXT version `{base_version_no, summary, scope, line_items, timeline, ...}`; totals, sources and needs_review are recomputed by the server | member (draft or review only) |
+| GET `/v1/organizations/{org}/proposals/{id}/versions` | list versions, newest first | member |
+| GET `/v1/organizations/{org}/proposals/{id}/versions/{n}` | read one old version | member |
+| POST `/v1/organizations/{org}/proposals/{id}/regenerate` | new version written again from the stored brief plus `{base_version_no, feedback}`; same strict rate limit as generate | member (draft or review only) |
+| GET `/v1/organizations/{org}/proposals/{id}/export?version=n&format=docx` | Word file; unconfirmed prices print "To be confirmed"; DRAFT mark unless approved | member |
+| DELETE `/v1/organizations/{org}/proposals/{id}` | delete a draft proposal | creator or manager |
+| DELETE `/v1/organizations/{org}/clients/{id}` | delete a client (its drafts go with it; refused while it has a proposal past draft) | admin |
 
 The database refuses an illegal move (for example draft -> sent, or approving a proposal that still has unconfirmed prices) with 409 and
 the rule in plain words. A request body never contains a user id or an organization id: the body schemas forbid unknown fields, so
@@ -99,3 +106,13 @@ organization, the 413 and zip-bomb paths (tested only in the sandbox), and anyth
 Problems met on the way (all fixed): a `SUPABASE_URL` line written without the project ref; on Supabase ALTER ROLE may not mention SUPERUSER or
 BYPASSRLS (the owner is not a true superuser), so `setup_app_role.py` sets only the password; a role password typed by hand in the SQL Editor
 did not match `.env`, which is why the script now reads the password from `APP_DATABASE_URL` instead of the clipboard.
+
+## 8. Editing, versions, regenerate, export (Set A)
+- Every save is a NEW version; old versions are never changed. `base_version_no` must be the version you were looking at, otherwise 409 ("reload it"), so two people cannot silently overwrite each other.
+- Only draft and review proposals can get new versions. Approved proposals are frozen.
+- An edit cannot invent a source: a statement may cite only labels (C1, C2...) the proposal already has, and the document name and page are looked up again by the server. The stored passage is used only if it still matches the hash saved when the proposal was made.
+- A price becomes `verified` only if the cited passage really contains it. Otherwise it is `unconfirmed` ("To be confirmed", no total), unless the person sets `confirm: true`, which makes it `manual` (shown as "confirmed by hand", never as verified).
+- Regenerate keeps the original brief and adds your feedback as clearly labelled data; the rules and checks are the same as for a first draft. The feedback text is not written to audit or usage tables.
+- Export is built only from the stored version, nothing is recalculated. Unconfirmed prices never print as numbers; one-time and monthly are never added together.
+- Needs migration `010_audit_actions.sql` (adds five audit action names; no data touched).
+- Tested in the Claude sandbox with a real PostgreSQL 16, restricted role, fake login and scripted model: 21 tests in `tests/test_api_set_a.py`. NOT yet run by you on your Supabase project.

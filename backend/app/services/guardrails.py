@@ -123,7 +123,8 @@ def price_line(item: DraftLine, label_map: dict[str, SearchHit]) -> PricedLine:
             f"INR {unit:,.2f}" if unit is not None else TO_BE_CONFIRMED)
         return PricedLine(service=item.service.strip(), quantity=item.quantity, billing=item.billing, unit_price=unit,
                           price_display=display, line_total=total, citation=citation, verified=verified,
-                          needs_review=not verified, review_reason=reason)
+                          needs_review=not verified, review_reason=reason,
+                          price_status="verified" if verified else "unconfirmed")
 
     label = normalise_label(item.source)
     hit = label_map.get(label) if label else None
@@ -136,6 +137,23 @@ def price_line(item: DraftLine, label_map: dict[str, SearchHit]) -> PricedLine:
     if not ok:
         return result(None, False, reason, citation)
     return result(Decimal(str(item.unit_price)), True, None, citation)
+
+
+MANUAL_PRICE_NOTE = "Price entered and confirmed by a person (not found in a document)."
+MANUAL_TEXT_NOTE = "Written or confirmed by a person."
+
+
+def confirm_line_manually(line: PricedLine, unit_price: float) -> PricedLine:
+    """A person typed this price and ticked 'I confirm it'. It is accepted, but labelled differently from a verified price."""
+    unit = Decimal(str(unit_price))
+    display = f"INR {unit:,.0f}" if unit == unit.to_integral_value() else f"INR {unit:,.2f}"
+    return line.model_copy(update={"unit_price": unit, "price_display": display, "line_total": unit * line.quantity,
+                                   "verified": False, "needs_review": False, "review_reason": MANUAL_PRICE_NOTE,
+                                   "price_status": "manual"})
+
+
+def confirm_text_manually(item: CitedText) -> CitedText:
+    return item.model_copy(update={"needs_review": False, "review_reason": MANUAL_TEXT_NOTE})
 
 
 def compute_totals(lines: list[PricedLine]) -> Totals:

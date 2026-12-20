@@ -6,7 +6,7 @@ Proposal: what the rest of the app receives. Every citation and every price in i
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 # ---- what the LLM writes (extra fields are ignored, so it cannot smuggle in names or ids) ----
@@ -52,6 +52,11 @@ class CitedText(BaseModel):
 
 
 class PricedLine(BaseModel):
+    """price_status says WHY the price can be trusted:
+         verified    : our code found this exact price next to this service in the cited document
+         manual      : a person typed it and confirmed it on purpose (not found in a document)
+         unconfirmed : "To be confirmed": nobody has vouched for it yet, so the proposal cannot be approved
+    Versions saved before this field existed have no price_status; it is worked out from `verified`."""
     service: str
     quantity: int
     billing: Literal["one-time", "monthly"]
@@ -62,6 +67,14 @@ class PricedLine(BaseModel):
     verified: bool
     needs_review: bool
     review_reason: str | None = None
+    price_status: Literal["verified", "manual", "unconfirmed"] = "unconfirmed"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _old_versions(cls, data):
+        if isinstance(data, dict) and "price_status" not in data:
+            data = {**data, "price_status": "verified" if data.get("verified") else "unconfirmed"}
+        return data
 
 
 class Totals(BaseModel):

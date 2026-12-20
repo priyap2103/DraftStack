@@ -59,12 +59,22 @@ def test_migration_numbers_have_no_gaps_and_no_duplicates():
 def test_no_migration_destroys_data():
     forbidden = ["drop table", "drop column", "drop schema", "truncate", "delete from", "drop database", "drop constraint"]
     # Migration 008 defines the two privacy-deletion functions, which delete on purpose, but only when a signed-in person calls them.
-    allowed = {"008_security_rls.sql": {"delete from"}}
+    # Migration 010 swaps the list of allowed audit action names (it drops and re-adds ONE check constraint, no data touched).
+    allowed = {"008_security_rls.sql": {"delete from"}, "010_audit_actions.sql": {"drop constraint"}}
     for name, code in ALL.items():
         for word in forbidden:
             if word in allowed.get(name, set()):
                 continue
             assert word not in code, f"{name} contains '{word}': migrations must be additive (ask before any contract step)"
+
+
+def test_migration_010_only_replaces_the_audit_action_list_and_keeps_every_old_action():
+    code = ALL["010_audit_actions.sql"]
+    assert code.count("drop constraint") == 1 and "audit_logs_action_check" in code
+    for old in ("organization_created", "organization_deleted", "user_data_deleted", "member_invited", "invitation_accepted",
+                "membership_changed", "document_uploaded", "document_deleted", "proposal_created", "proposal_approved", "proposal_sent"):
+        assert f"'{old}'" in code, old
+    assert "update " not in code and "insert " not in code
 
 
 def test_deleting_statements_in_migration_008_are_only_inside_the_two_privacy_functions():
@@ -85,7 +95,7 @@ def test_every_new_table_locks_the_public_api_with_row_level_security():
 
 
 def test_db_migration_files_say_how_to_undo_them():
-    for name in ("003_identity_tenancy.sql", "004_legacy_organizations.sql", "005_documents_versions.sql", "006_clients_pricing_proposals.sql", "007_operations.sql", "008_security_rls.sql", "009_fk_indexes.sql"):
+    for name in ("003_identity_tenancy.sql", "004_legacy_organizations.sql", "005_documents_versions.sql", "006_clients_pricing_proposals.sql", "007_operations.sql", "008_security_rls.sql", "009_fk_indexes.sql", "010_audit_actions.sql"):
         assert "HOW TO UNDO" in RAW[name]
 
 

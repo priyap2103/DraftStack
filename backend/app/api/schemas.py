@@ -40,3 +40,8 @@ class GenerateRequest(Strict):
 class StatusChange(Strict):
     status: Literal["draft", "review", "approved", "rejected", "sent", "accepted", "archived"]
     comment: str | None = Field(default=None, max_length=1000)
+
+
+class RegenerateRequest(Strict):
+    base_version_no: int = Field(ge=1)
+    feedback: str = Field(min_length=1, max_length=1000)

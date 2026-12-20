@@ -117,7 +117,7 @@ Details and limits: `docs\DATABASE.md`, section 5.
 first (never your real Supabase project). Results and what they mean: `docs\DB_PERFORMANCE.md`. Security checklist: `docs\SECURITY_REVIEW.md`.
 
 ## API (phase 7)
-Endpoints, login rules and limits: `docs\API.md`. To run it you need, in `backend\.env`: `DATABASE_URL` (migrations), `APP_DATABASE_URL` (the restricted role, see the DB-4 section),
+Endpoints, login rules and limits: `docs\API.md` (plain-language explanation of how it all works: `docs\UNDERSTANDING.md`). To run it you need, in `backend\.env`: `DATABASE_URL` (migrations), `APP_DATABASE_URL` (the restricted role, see the DB-4 section),
 `SUPABASE_URL` (and `SUPABASE_JWT_SECRET` only if your project still uses the old shared secret), and your LLM key.
 ```powershell
 # from the project root, venv active

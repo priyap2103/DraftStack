@@ -61,21 +61,16 @@ def _labels_used(proposal: Proposal) -> list[str]:
     return seen
 
 
-def save_generated_proposal(conn: psycopg.Connection, org: UUID, user: UUID, client_id: UUID, title: str, brief: str,
-                            proposal: Proposal, hits: list[SearchHit], llm_provider: str, llm_model: str,
-                            prompt_version: str, kb_version: int | None) -> UUID:
-    """Brief, proposal, version 1, its line items and its sources, in the caller's transaction (all or nothing)."""
-    brief_id = conn.execute("insert into client_briefs (organization_id, client_id, brief_text, created_by)"
-                            " values (%s, %s, %s, %s) returning id", (org, client_id, brief, user)).fetchone()[0]
-    proposal_id = conn.execute(
-        "insert into proposals (organization_id, client_id, client_brief_id, title, needs_review, created_by)"
-        " values (%s, %s, %s, %s, %s, %s) returning id", (org, client_id, brief_id, title, proposal.needs_review, user)).fetchone()[0]
+def _insert_version(conn: psycopg.Connection, org: UUID, user: UUID, proposal_id: UUID, version_no: int, proposal: Proposal,
+                    origin: str, llm_provider: str | None, llm_model: str | None, prompt_version: str | None,
+                    kb_version: int | None) -> UUID:
+    """One version row plus its line items. The database trigger checks the number and moves proposals.current_version_no."""
     version_id = conn.execute(
         "insert into proposal_versions (proposal_id, organization_id, version_no, proposal_json, origin, llm_provider, llm_model,"
         "                               prompt_version, knowledge_base_version, created_by)"
-        " values (%s, %s, 1, %s::jsonb, 'generated', %s, %s, %s, %s, %s) returning id",
-        (proposal_id, org, json.dumps(proposal.model_dump(mode="json")), llm_provider, llm_model, prompt_version, kb_version, user),
-    ).fetchone()[0]
+        " values (%s, %s, %s, %s::jsonb, %s, %s, %s, %s, %s, %s) returning id",
+        (proposal_id, org, version_no, json.dumps(proposal.model_dump(mode="json")), origin, llm_provider, llm_model, prompt_version,
+         kb_version, user)).fetchone()[0]
     with conn.cursor() as cur:
         cur.executemany(
             "insert into proposal_line_items (proposal_version_id, organization_id, position, description, quantity, unit_price,"
@@ -85,19 +80,139 @@ def save_generated_proposal(conn: psycopg.Connection, org: UUID, user: UUID, cli
               line.citation.label if line.citation else None, line.verified,
               (line.review_reason or None) and line.review_reason[:300])
              for i, line in enumerate(proposal.line_items, start=1)])
-        label_map = guardrails.build_label_map(hits)
-        doc_ids = list({label_map[label].document_id for label in _labels_used(proposal)})
-        current_versions = dict(conn.execute("select id, current_version_id from documents"
-                                             " where organization_id = %s and id = any(%s)", (org, doc_ids)).fetchall()) if doc_ids else {}
-        # A source row keeps WHERE a fact came from (name, page, chunk id) and a hash of the passage, never the passage itself.
+    conn.execute("update proposals set needs_review = %s where id = %s and organization_id = %s",
+                 (proposal.needs_review, proposal_id, org))
+    return version_id
+
+
+def _sources_from_hits(conn: psycopg.Connection, org: UUID, version_id: UUID, proposal: Proposal, hits: list[SearchHit]) -> None:
+    label_map = guardrails.build_label_map(hits)
+    labels = _labels_used(proposal)
+    doc_ids = list({label_map[label].document_id for label in labels})
+    current_versions = dict(conn.execute("select id, current_version_id from documents"
+                                         " where organization_id = %s and id = any(%s)", (org, doc_ids)).fetchall()) if doc_ids else {}
+    # A source row keeps WHERE a fact came from (name, page, chunk id) and a hash of the passage, never the passage itself.
+    with conn.cursor() as cur:
         cur.executemany(
             "insert into proposal_sources (proposal_version_id, organization_id, label, document_id, document_version_id,"
             "                              document_name, page_number, chunk_id, content_sha256)"
             " values (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
             [(version_id, org, label, label_map[label].document_id, current_versions.get(label_map[label].document_id),
               label_map[label].document_name, label_map[label].page_number, label_map[label].chunk_id,
-              hashlib.sha256(label_map[label].text.encode("utf-8")).hexdigest()) for label in _labels_used(proposal)])
+              hashlib.sha256(label_map[label].text.encode("utf-8")).hexdigest()) for label in labels])
+
+
+def save_generated_proposal(conn: psycopg.Connection, org: UUID, user: UUID, client_id: UUID, title: str, brief: str,
+                            proposal: Proposal, hits: list[SearchHit], llm_provider: str, llm_model: str,
+                            prompt_version: str, kb_version: int | None) -> UUID:
+    """Brief, proposal, version 1, its line items and its sources, in the caller's transaction (all or nothing)."""
+    brief_id = conn.execute("insert into client_briefs (organization_id, client_id, brief_text, created_by)"
+                            " values (%s, %s, %s, %s) returning id", (org, client_id, brief, user)).fetchone()[0]
+    proposal_id = conn.execute(
+        "insert into proposals (organization_id, client_id, client_brief_id, title, needs_review, created_by)"
+        " values (%s, %s, %s, %s, %s, %s) returning id", (org, client_id, brief_id, title, proposal.needs_review, user)).fetchone()[0]
+    version_id = _insert_version(conn, org, user, proposal_id, 1, proposal, "generated", llm_provider, llm_model, prompt_version, kb_version)
+    _sources_from_hits(conn, org, version_id, proposal, hits)
     return proposal_id
+
+
+# ---- new versions of an existing proposal ------------------------------------------------------------------------------------------
+EDITABLE = ("draft", "review")
+
+
+def lock_proposal(conn: psycopg.Connection, org: UUID, proposal_id: UUID) -> dict | None:
+    """Read the proposal row and lock it until the transaction ends, so two saves cannot both become 'the next version'."""
+    r = conn.execute("select p.status, p.current_version_no, p.client_brief_id, p.title, v.id from proposals p"
+                     " left join proposal_versions v on v.proposal_id = p.id and v.version_no = p.current_version_no"
+                     " where p.id = %s and p.organization_id = %s for update of p", (proposal_id, org)).fetchone()
+    return None if r is None else {"status": r[0], "current_version_no": r[1], "brief_id": r[2], "title": r[3], "version_id": r[4]}
+
+
+def brief_text(conn: psycopg.Connection, org: UUID, brief_id: UUID | None) -> str | None:
+    if brief_id is None:
+        return None
+    row = conn.execute("select brief_text from client_briefs where id = %s and organization_id = %s", (brief_id, org)).fetchone()
+    return row[0] if row else None
+
+
+def version_label_map(conn: psycopg.Connection, org: UUID, version_id: UUID) -> dict[str, SearchHit]:
+    """The sources of one version as SearchHit objects, so edits can be checked by the same guardrails as a generated draft.
+    The passage text is read from the stored chunk, but ONLY if it still hashes to what was recorded when the proposal was made.
+    If the document was deleted or changed since, the text is left empty, so a price can no longer be 'verified' against it."""
+    rows = conn.execute(
+        "select s.label, s.document_id, s.document_name, s.page_number, s.chunk_id, s.content_sha256, c.id, c.chunk_index, c.text"
+        " from proposal_sources s left join chunks c on c.organization_id = s.organization_id and c.document_id = s.document_id"
+        "                                           and c.chunk_id = s.chunk_id"
+        " where s.proposal_version_id = %s and s.organization_id = %s order by s.label", (version_id, org)).fetchall()
+    out: dict[str, SearchHit] = {}
+    for label, doc_id, doc_name, page, chunk_id, sha, chunk_row, chunk_index, text in rows:
+        intact = text is not None and hashlib.sha256(text.encode("utf-8")).hexdigest() == sha
+        out[label] = SearchHit(chunk_row_id=chunk_row or UUID(int=0), document_id=doc_id or UUID(int=0), document_name=doc_name,
+                               chunk_id=chunk_id, chunk_index=chunk_index or 0, page_number=page, text=text if intact else "",
+                               distance=0.0)
+    return out
+
+
+def save_edited_version(conn: psycopg.Connection, org: UUID, user: UUID, proposal_id: UUID, previous_version_id: UUID,
+                        version_no: int, proposal: Proposal) -> UUID:
+    version_id = _insert_version(conn, org, user, proposal_id, version_no, proposal, "edited", None, None, None, None)
+    used = _labels_used(proposal)
+    if used:   # carry over the source rows of the labels that are still cited
+        conn.execute(
+            "insert into proposal_sources (proposal_version_id, organization_id, label, document_id, document_version_id,"
+            "                              document_name, page_number, chunk_id, content_sha256)"
+            " select %s, organization_id, label, document_id, document_version_id, document_name, page_number, chunk_id, content_sha256"
+            " from proposal_sources where proposal_version_id = %s and organization_id = %s and label = any(%s)",
+            (version_id, previous_version_id, org, used))
+    return version_id
+
+
+def save_regenerated_version(conn: psycopg.Connection, org: UUID, user: UUID, proposal_id: UUID, version_no: int, proposal: Proposal,
+                             hits: list[SearchHit], llm_provider: str, llm_model: str, prompt_version: str,
+                             kb_version: int | None) -> UUID:
+    version_id = _insert_version(conn, org, user, proposal_id, version_no, proposal, "generated", llm_provider, llm_model,
+                                 prompt_version, kb_version)
+    _sources_from_hits(conn, org, version_id, proposal, hits)
+    return version_id
+
+
+def list_versions(conn: psycopg.Connection, org: UUID, proposal_id: UUID) -> list[dict]:
+    rows = conn.execute(
+        "select version_no, origin, created_by, created_at, llm_model, (proposal_json ->> 'needs_review')::boolean"
+        " from proposal_versions where proposal_id = %s and organization_id = %s order by version_no desc", (proposal_id, org)).fetchall()
+    return [{"version_no": r[0], "origin": r[1], "created_by": r[2], "created_at": r[3], "llm_model": r[4], "needs_review": r[5]}
+            for r in rows]
+
+
+def get_version(conn: psycopg.Connection, org: UUID, proposal_id: UUID, version_no: int) -> dict | None:
+    r = conn.execute(
+        "select v.version_no, v.origin, v.created_by, v.created_at, v.proposal_json, p.title, p.status, c.name"
+        " from proposal_versions v join proposals p on p.id = v.proposal_id and p.organization_id = v.organization_id"
+        " join clients c on c.id = p.client_id and c.organization_id = p.organization_id"
+        " where v.proposal_id = %s and v.organization_id = %s and v.version_no = %s", (proposal_id, org, version_no)).fetchone()
+    if r is None:
+        return None
+    return {"version_no": r[0], "origin": r[1], "created_by": r[2], "created_at": r[3], "proposal": r[4], "title": r[5],
+            "status": r[6], "client_name": r[7]}
+
+
+# ---- deleting ------------------------------------------------------------------------------------------------------------------------
+def proposal_status(conn: psycopg.Connection, org: UUID, proposal_id: UUID) -> str | None:
+    row = conn.execute("select status from proposals where id = %s and organization_id = %s", (proposal_id, org)).fetchone()
+    return row[0] if row else None
+
+
+def delete_proposal(conn: psycopg.Connection, org: UUID, proposal_id: UUID) -> bool:
+    """False if row-level security hid the row from the delete (only the creator or a manager may delete)."""
+    return conn.execute("delete from proposals where id = %s and organization_id = %s", (proposal_id, org)).rowcount == 1
+
+
+def client_exists(conn: psycopg.Connection, org: UUID, client_id: UUID) -> bool:
+    return client_name(conn, org, client_id) is not None
+
+
+def delete_client(conn: psycopg.Connection, org: UUID, client_id: UUID) -> bool:
+    return conn.execute("delete from clients where id = %s and organization_id = %s", (client_id, org)).rowcount == 1
 
 
 # ---- reading proposals -------------------------------------------------------------------------------------------------------
